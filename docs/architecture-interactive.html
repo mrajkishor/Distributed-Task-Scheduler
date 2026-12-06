@@ -245,7 +245,8 @@
   @media (max-width: 520px) { .rm-grid { grid-template-columns: minmax(0, 1fr); } }
   .rm-ver { padding: 14px 16px; }
   .rm-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-  .rm-head a.btn, .fixbox a.btn { text-decoration: none; white-space: nowrap; }
+  .rm-head a.btn, .fixbox a.btn, .toolbar a.btn { text-decoration: none; white-space: nowrap; }
+  .rm-links { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
   .rm-v { font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: .06em; }
   .rm-break { font-size: 12.5px; color: var(--high); margin: 6px 0 0; }
   .rm-bar { height: 6px; background: var(--soft); border-radius: 99px; overflow: hidden; margin: 10px 0 4px; }
@@ -264,7 +265,7 @@
 <body>
 <header>
   <h1>Distributed Task Scheduler — architecture, issues, use cases &amp; AI/ML</h1>
-  <p class="sub">An interactive review of the <code>master</code> branch (commit <code>598d136</code>), reviewed 6 Dec 2026. Every issue links back to the file and line it was found in.</p>
+  <p class="sub">An interactive review of the <code>master</code> branch (commit <code>598d136</code>), reviewed 6 Dec 2026. Every issue links back to the file and line it was found in. The fixes are planned in the <a href="https://github.com/mrajkishor/Distributed-Task-Scheduler/blob/master/docs/ROADMAP.md" target="_blank" rel="noopener">roadmap checklist (ROADMAP.md)</a>.</p>
   <div class="stats" id="stats"></div>
 </header>
 <nav class="tabs" aria-label="Sections"><div class="inner" role="tablist">
@@ -356,8 +357,8 @@
 <!-- ======================= ROADMAP ======================= -->
 <section id="tab-roadmap" hidden>
   <h2>Roadmap: versions, GitHub issues and enhancements</h2>
-  <p class="lead">Every review finding is now a GitHub issue in a version milestone, with its pull requests listed as a checklist inside the issue. The enhancements below are planned for later versions and are not raised yet. The same checklist lives in <a href="ROADMAP.md">docs/ROADMAP.md</a>.</p>
-  <div class="toolbar"><button class="btn primary" id="rmRefresh">Refresh from GitHub</button><span class="muted" id="rmStatus" style="font-size:12.5px"></span></div>
+  <p class="lead">Every review finding is now a GitHub issue in a version milestone, with its pull requests listed as a checklist inside the issue. The enhancements below are planned for later versions and are not raised yet. The same checklist lives in <a href="https://github.com/mrajkishor/Distributed-Task-Scheduler/blob/master/docs/ROADMAP.md" target="_blank" rel="noopener">docs/ROADMAP.md</a>, which the Roadmap sync workflow updates whenever an issue is closed or reopened.</p>
+  <div class="toolbar"><button class="btn primary" id="rmRefresh">Refresh from GitHub</button><a class="btn" href="https://github.com/mrajkishor/Distributed-Task-Scheduler/blob/master/docs/ROADMAP.md" target="_blank" rel="noopener">Open ROADMAP.md ↗</a><span class="muted" id="rmStatus" style="font-size:12.5px"></span></div>
   <h3 style="margin-top:18px">Review fixes, raised on GitHub</h3>
   <div class="rm-grid" id="rmVersions"></div>
   <h3 style="margin-top:28px">Enhancements, planned</h3>
@@ -2528,6 +2529,9 @@ function renderFSide() {
 const ghByDts = {};
 ghIssues.forEach(g => g.dts.forEach(d => (ghByDts[d] = ghByDts[d] || []).push(g)));
 const ghUrl = n => `https://github.com/${GH_REPO}/issues/${n}`;
+const ROADMAP_URL = `https://github.com/${GH_REPO}/blob/master/docs/ROADMAP.md`;
+// GitHub's heading anchor: lower-case, punctuation dropped, spaces → hyphens
+const roadmapAnchor = (v, theme) => ROADMAP_URL + '#' + `${v} — ${theme}`.toLowerCase().replace(/[^\w\- ]/g, '').replace(/ /g, '-');
 const ghLink = n => `<a href="${ghUrl(n)}" target="_blank" rel="noopener">#${n}</a>`;
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const mdInline = s => linkify(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
@@ -2558,7 +2562,7 @@ function renderRoadmap() {
     const done = list.filter(g => ghState[g.n] === 'closed').length;
     return `<div class="card rm-ver">
       <div class="rm-head"><div><div class="rm-v">${v.v}</div><h3>${esc(v.theme)}</h3></div>
-        <a class="btn" href="https://github.com/${GH_REPO}/milestone/${ghMilestones[v.v]}" target="_blank" rel="noopener">Milestone ↗</a></div>
+        <span class="rm-links"><a class="btn" href="${roadmapAnchor(v.v, v.theme)}" target="_blank" rel="noopener">Checklist ↗</a><a class="btn" href="https://github.com/${GH_REPO}/milestone/${ghMilestones[v.v]}" target="_blank" rel="noopener">Milestone ↗</a></span></div>
       <p class="muted" style="margin:4px 0 0;font-size:13px">${esc(cap(v.goal))}</p>
       ${v.breaking ? `<p class="rm-break"><b>Breaking:</b> ${mdInline(cap(v.breaking))}</p>` : ''}
       <div class="rm-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${list.length}" aria-valuenow="${done}"><i style="width:${list.length ? done / list.length * 100 : 0}%"></i></div>
@@ -2570,7 +2574,7 @@ function renderRoadmap() {
     </div>`;
   }).join('');
   $('#rmEnh').innerHTML = roadmapEnh.map(e => `<div class="card rm-ver">
-      <div class="rm-v">${e.v}</div><h3>${esc(e.theme)}</h3>
+      <div class="rm-head"><div><div class="rm-v">${e.v}</div><h3>${esc(e.theme)}</h3></div><a class="btn" href="${roadmapAnchor(e.v, e.theme)}" target="_blank" rel="noopener">Checklist ↗</a></div>
       ${e.note ? `<p class="muted" style="margin:4px 0 0;font-size:13px">${mdInline(e.note)}</p>` : ''}
       <ul class="rm-enh">${e.items.map(it => `<li>${mdInline(it.t)}${it.isNew ? ' <span class="tagk warn">new</span>' : ''}</li>`).join('')}</ul>
     </div>`).join('');

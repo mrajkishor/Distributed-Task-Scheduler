@@ -2,9 +2,10 @@
 
 > Last update : 12 - 06 - 2026
 
-This checklist turns the 26 findings of the architecture review ([architecture-interactive.html](architecture-interactive.html), issues **DTS-01 … DTS-26**) into GitHub issues and pull requests, grouped into releases. The second half lists enhancements for later versions.
+This checklist turns the 26 findings of the architecture review ([interactive review page](architecture-interactive.html), issues **DTS-01 … DTS-26**) into GitHub issues and pull requests, grouped into releases. The second half lists enhancements for later versions.
 
 - **Current release:** `v1.0-core` (28 May 2025). The runner's `pom.xml` still says `0.0.1-SNAPSHOT`.
+- **Interactive view:** the [Roadmap & GitHub tab](architecture-interactive.html#roadmap) of the review page shows this same checklist, with each issue's live open/closed status and its links to the review findings. GitHub shows HTML files as source code, so open the page in a browser from a local clone.
 - **Open GitHub issues already covered here:** #101, #102, #103, #104 and #105. Each one is linked from the item that closes it.
 
 ## How to use this checklist
