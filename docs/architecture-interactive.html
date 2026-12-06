@@ -878,33 +878,33 @@ const roadmapVersions = [
   }
 ];
 const ghIssues = [
-  {"n":108,"v":"v1.1.0","t":"Run the test suite in Maven and CI","dts":["DTS-10","DTS-22"],"rel":[],"labels":["tech-debt","devops"]},
-  {"n":109,"v":"v1.1.0","t":"Real login: check the password; take the role and tenant from the user store","dts":["DTS-01"],"rel":[],"labels":["security"]},
-  {"n":110,"v":"v1.1.0","t":"Move secrets out of the source code and config","dts":["DTS-09"],"rel":[],"labels":["security"]},
-  {"n":111,"v":"v1.1.0","t":"JWT filter: return 401 on bad tokens and register it once","dts":["DTS-15"],"rel":[],"labels":["security","bug"]},
-  {"n":112,"v":"v1.1.0","t":"Require auth on /tasks/** and take the tenant from the token","dts":["DTS-02"],"rel":[],"labels":["security","breaking-change"]},
-  {"n":113,"v":"v1.1.0","t":"Retries are lost because the poller never releases its lock","dts":["DTS-03"],"rel":[104],"labels":["bug"]},
-  {"n":114,"v":"v1.1.0","t":"Make idempotency atomic: reserve the key with SET NX","dts":["DTS-16"],"rel":[],"labels":["bug"]},
-  {"n":115,"v":"v1.1.0","t":"Poll every tenant, not three hard-coded ones","dts":["DTS-11"],"rel":[],"labels":["bug"]},
-  {"n":116,"v":"v1.2.0","t":"One execution pipeline for queued and DAG tasks","dts":["DTS-06"],"rel":[105],"labels":["tech-debt","bug"]},
-  {"n":117,"v":"v1.2.0","t":"Use the worker pool; stop running tasks on the HTTP thread","dts":["DTS-17"],"rel":[],"labels":["enhancement"]},
-  {"n":118,"v":"v1.2.0","t":"Enforce dependencies for every task","dts":["DTS-04"],"rel":[],"labels":["bug","enhancement"]},
-  {"n":119,"v":"v1.2.0","t":"DAG executor: keep topological order when sorting by priority","dts":["DTS-05"],"rel":[],"labels":["bug"]},
-  {"n":120,"v":"v1.2.0","t":"Shutdown releases only this instance's locks","dts":["DTS-07"],"rel":[],"labels":["bug"]},
-  {"n":121,"v":"v1.2.0","t":"Remove Redis KEYS from hot paths","dts":["DTS-13"],"rel":[],"labels":["tech-debt"]},
-  {"n":122,"v":"v1.2.0","t":"Fix the health check and queue metrics","dts":["DTS-14"],"rel":[],"labels":["observability","bug"]},
-  {"n":123,"v":"v1.2.0","t":"Carry correlation ids from request to execution","dts":["DTS-24"],"rel":[],"labels":["observability"]},
-  {"n":124,"v":"v1.2.0","t":"Verify horizontal scaling with several instances","dts":[],"rel":[101],"labels":["enhancement"]},
-  {"n":125,"v":"v1.2.0","t":"Fix Swagger and dependency versions for Spring Boot 3","dts":["DTS-12"],"rel":[],"labels":["tech-debt"]},
-  {"n":126,"v":"v1.3.0","t":"API to list, cancel and replay tasks and to manage the DLQ","dts":["DTS-20"],"rel":[],"labels":["enhancement"]},
-  {"n":127,"v":"v1.3.0","t":"Dockerfile, Kubernetes manifests and image publishing","dts":["DTS-22"],"rel":[],"labels":["devops"]},
-  {"n":128,"v":"v1.3.0","t":"Reliable, signed webhooks and real email","dts":["DTS-23"],"rel":[],"labels":["enhancement"]},
-  {"n":129,"v":"v1.3.0","t":"Remove dead code and leftovers","dts":["DTS-25"],"rel":[],"labels":["tech-debt"]},
-  {"n":130,"v":"v2.0.0","t":"Pluggable task handlers chosen by task type","dts":["DTS-08"],"rel":[],"labels":["enhancement","breaking-change"]},
-  {"n":131,"v":"v2.0.0","t":"Persist task history to PostgreSQL","dts":["DTS-18"],"rel":[102],"labels":["enhancement"]},
-  {"n":132,"v":"v2.0.0","t":"Publish task lifecycle events to Kafka","dts":["DTS-18"],"rel":[103],"labels":["enhancement"]},
-  {"n":133,"v":"v2.0.0","t":"Recurring jobs (cron) and per-task retry policy","dts":["DTS-21"],"rel":[],"labels":["enhancement"]},
-  {"n":134,"v":"v2.0.0","t":"Make priority affect run order","dts":["DTS-19"],"rel":[],"labels":["enhancement"]}
+  {"n":108,"v":"v1.1.0","t":"Run the test suite in Maven and CI","dts":["DTS-10","DTS-22"],"rel":[],"labels":["tech-debt","devops"],"closed":false},
+  {"n":109,"v":"v1.1.0","t":"Real login: check the password; take the role and tenant from the user store","dts":["DTS-01"],"rel":[],"labels":["security"],"closed":false},
+  {"n":110,"v":"v1.1.0","t":"Move secrets out of the source code and config","dts":["DTS-09"],"rel":[],"labels":["security"],"closed":false},
+  {"n":111,"v":"v1.1.0","t":"JWT filter: return 401 on bad tokens and register it once","dts":["DTS-15"],"rel":[],"labels":["security","bug"],"closed":false},
+  {"n":112,"v":"v1.1.0","t":"Require auth on /tasks/** and take the tenant from the token","dts":["DTS-02"],"rel":[],"labels":["security","breaking-change"],"closed":false},
+  {"n":113,"v":"v1.1.0","t":"Retries are lost because the poller never releases its lock","dts":["DTS-03"],"rel":[104],"labels":["bug"],"closed":false},
+  {"n":114,"v":"v1.1.0","t":"Make idempotency atomic: reserve the key with SET NX","dts":["DTS-16"],"rel":[],"labels":["bug"],"closed":false},
+  {"n":115,"v":"v1.1.0","t":"Poll every tenant, not three hard-coded ones","dts":["DTS-11"],"rel":[],"labels":["bug"],"closed":false},
+  {"n":116,"v":"v1.2.0","t":"One execution pipeline for queued and DAG tasks","dts":["DTS-06"],"rel":[105],"labels":["tech-debt","bug"],"closed":false},
+  {"n":117,"v":"v1.2.0","t":"Use the worker pool; stop running tasks on the HTTP thread","dts":["DTS-17"],"rel":[],"labels":["enhancement"],"closed":false},
+  {"n":118,"v":"v1.2.0","t":"Enforce dependencies for every task","dts":["DTS-04"],"rel":[],"labels":["bug","enhancement"],"closed":false},
+  {"n":119,"v":"v1.2.0","t":"DAG executor: keep topological order when sorting by priority","dts":["DTS-05"],"rel":[],"labels":["bug"],"closed":false},
+  {"n":120,"v":"v1.2.0","t":"Shutdown releases only this instance's locks","dts":["DTS-07"],"rel":[],"labels":["bug"],"closed":false},
+  {"n":121,"v":"v1.2.0","t":"Remove Redis KEYS from hot paths","dts":["DTS-13"],"rel":[],"labels":["tech-debt"],"closed":false},
+  {"n":122,"v":"v1.2.0","t":"Fix the health check and queue metrics","dts":["DTS-14"],"rel":[],"labels":["observability","bug"],"closed":false},
+  {"n":123,"v":"v1.2.0","t":"Carry correlation ids from request to execution","dts":["DTS-24"],"rel":[],"labels":["observability"],"closed":false},
+  {"n":124,"v":"v1.2.0","t":"Verify horizontal scaling with several instances","dts":[],"rel":[101],"labels":["enhancement"],"closed":false},
+  {"n":125,"v":"v1.2.0","t":"Fix Swagger and dependency versions for Spring Boot 3","dts":["DTS-12"],"rel":[],"labels":["tech-debt"],"closed":false},
+  {"n":126,"v":"v1.3.0","t":"API to list, cancel and replay tasks and to manage the DLQ","dts":["DTS-20"],"rel":[],"labels":["enhancement"],"closed":false},
+  {"n":127,"v":"v1.3.0","t":"Dockerfile, Kubernetes manifests and image publishing","dts":["DTS-22"],"rel":[],"labels":["devops"],"closed":false},
+  {"n":128,"v":"v1.3.0","t":"Reliable, signed webhooks and real email","dts":["DTS-23"],"rel":[],"labels":["enhancement"],"closed":false},
+  {"n":129,"v":"v1.3.0","t":"Remove dead code and leftovers","dts":["DTS-25"],"rel":[],"labels":["tech-debt"],"closed":false},
+  {"n":130,"v":"v2.0.0","t":"Pluggable task handlers chosen by task type","dts":["DTS-08"],"rel":[],"labels":["enhancement","breaking-change"],"closed":false},
+  {"n":131,"v":"v2.0.0","t":"Persist task history to PostgreSQL","dts":["DTS-18"],"rel":[102],"labels":["enhancement"],"closed":false},
+  {"n":132,"v":"v2.0.0","t":"Publish task lifecycle events to Kafka","dts":["DTS-18"],"rel":[103],"labels":["enhancement"],"closed":false},
+  {"n":133,"v":"v2.0.0","t":"Recurring jobs (cron) and per-task retry policy","dts":["DTS-21"],"rel":[],"labels":["enhancement"],"closed":false},
+  {"n":134,"v":"v2.0.0","t":"Make priority affect run order","dts":["DTS-19"],"rel":[],"labels":["enhancement"],"closed":false}
 ];
 const roadmapEnh = [
   {
@@ -1053,7 +1053,7 @@ function showTab(name, focusIssue) {
   $$('nav.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
   $$('main > section').forEach(s => s.hidden = s.id !== 'tab-' + name);
   if (history.replaceState) history.replaceState(null, '', '#' + name);
-  if (name === 'roadmap' && !ghChecked && !ghError) refreshGh();
+  if (name === 'roadmap' && !ghChecked && !ghError && !ghBusy) refreshGh();
   if (focusIssue) {
     const det = document.getElementById('issue-' + focusIssue);
     if (!det) { resetIssueFilters(); renderIssues(); }
@@ -2531,7 +2531,9 @@ const ghUrl = n => `https://github.com/${GH_REPO}/issues/${n}`;
 const ghLink = n => `<a href="${ghUrl(n)}" target="_blank" rel="noopener">#${n}</a>`;
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const mdInline = s => linkify(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-const ghState = {};            // issue number → 'open' | 'closed', filled by refreshGh()
+// issue number → 'open' | 'closed'. Starts from the "closed" flags above (kept in sync by the
+// roadmap-sync GitHub Action); refreshGh() overwrites it with the live state.
+const ghState = Object.fromEntries(ghIssues.map(g => [g.n, g.closed ? 'closed' : 'open']));
 let ghChecked = null, ghError = '', ghBusy = false;
 
 function ghTracking(id) {
@@ -2550,7 +2552,7 @@ function renderRoadmap() {
   $('#rmStatus').innerHTML = ghBusy ? 'Checking GitHub…'
     : ghError ? `Couldn't reach GitHub (${esc(ghError)}). The links still work; status will show once GitHub is reachable.`
     : ghChecked ? `${closed} of ${ghIssues.length} issues closed · checked ${ghChecked.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
-    : 'Status not checked yet. Refresh reads the public GitHub API; no sign-in needed.';
+    : `${closed} of ${ghIssues.length} issues closed, as of the last sync of this file. Refresh reads the live state from the public GitHub API; no sign-in needed.`;
   $('#rmVersions').innerHTML = roadmapVersions.map(v => {
     const list = ghIssues.filter(g => g.v === v.v);
     const done = list.filter(g => ghState[g.n] === 'closed').length;
@@ -2560,7 +2562,7 @@ function renderRoadmap() {
       <p class="muted" style="margin:4px 0 0;font-size:13px">${esc(cap(v.goal))}</p>
       ${v.breaking ? `<p class="rm-break"><b>Breaking:</b> ${mdInline(cap(v.breaking))}</p>` : ''}
       <div class="rm-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${list.length}" aria-valuenow="${done}"><i style="width:${list.length ? done / list.length * 100 : 0}%"></i></div>
-      <div class="muted" style="font-size:12px">${ghChecked ? `${done} of ${list.length} closed` : `${list.length} issues`}</div>
+      <div class="muted" style="font-size:12px">${done} of ${list.length} closed</div>
       <ul class="rm-list">${list.map(g => `<li class="${ghState[g.n] || ''}">
         <span class="rm-st" title="${ghState[g.n] || 'status not checked'}">${ghState[g.n] === 'closed' ? '✓' : '○'}</span>
         <span>${ghLink(g.n)} ${esc(g.t)}<br><span class="rm-meta">${g.dts.map(issueLink).join(' ')}${g.rel.length ? ` · covers ${g.rel.map(ghLink).join(', ')}` : ''} ${g.labels.map(l => `<span class="pill">${esc(l)}</span>`).join(' ')}</span></span>

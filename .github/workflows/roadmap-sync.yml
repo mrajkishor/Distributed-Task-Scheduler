@@ -1,0 +1,54 @@
+name: Roadmap sync
+
+# When a roadmap issue is closed or reopened, tick or untick it in docs/ROADMAP.md
+# and update its status in docs/architecture-interactive.html, then commit to master.
+on:
+  issues:
+    types: [closed, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: read
+
+concurrency:
+  group: roadmap-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Sync issue states into the roadmap files
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node .github/scripts/roadmap-sync.js
+
+      - name: Commit and push if anything changed
+        env:
+          EVENT_ISSUE: ${{ github.event.issue.number }}
+          EVENT_ACTION: ${{ github.event.action }}
+        run: |
+          if git diff --quiet -- docs/ROADMAP.md docs/architecture-interactive.html; then
+            echo "No roadmap changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/ROADMAP.md docs/architecture-interactive.html
+          if [ -n "$EVENT_ISSUE" ]; then
+            msg="docs(roadmap): sync after issue #$EVENT_ISSUE was $EVENT_ACTION"
+          else
+            msg="docs(roadmap): sync issue states"
+          fi
+          git commit -m "$msg"
+          git pull --rebase origin master
+          git push origin HEAD:master
