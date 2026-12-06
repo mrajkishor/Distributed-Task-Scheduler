@@ -14,6 +14,7 @@
     --ext-f: #ecf6ef; --ext-s: #3a915c;
     --off-s: #9a9aa3;
     --crit: #c62828; --high: #e06c00; --med: #b58800; --low: #5f7884;
+    --bad-f: #fdecec;
     --edge: #9b9ba3; --edge-on: #3456c8;
     --shadow: 0 1px 2px rgba(0,0,0,.06), 0 2px 8px rgba(0,0,0,.04);
   }
@@ -27,6 +28,7 @@
       --ext-f: #17301f; --ext-s: #6cc690;
       --off-s: #6f6f78;
       --crit: #ff6b6b; --high: #ff9a3d; --med: #e2bb3a; --low: #8fa7b3;
+      --bad-f: #3b1d1f;
       --edge: #5d5d66; --edge-on: #8aa2ff;
       --shadow: 0 1px 2px rgba(0,0,0,.4);
     }
@@ -182,6 +184,63 @@
   .phase .n { font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: .06em; text-transform: uppercase; }
   .phase ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
   .note { border-left: 3px solid var(--accent); padding: 8px 14px; background: var(--panel); border-radius: 0 8px 8px 0; margin: 14px 0; color: var(--muted); }
+  /* ---------- Flows (flowcharts + worked examples) ---------- */
+  .fc-wrap svg { width: 100%; min-width: 860px; height: auto; display: block; }
+  svg .n .sh { stroke-width: 1.5; transition: opacity .2s; }
+  svg .n text { fill: var(--ink); font-size: 11.5px; }
+  svg .n text.b { font-weight: 650; }
+  svg .n.start .sh { fill: var(--accent-soft); stroke: var(--accent); }
+  svg .n.proc .sh { fill: var(--panel); stroke: var(--edge); }
+  svg .n.dec .sh { fill: var(--warn-f); stroke: var(--warn-s); }
+  svg .n.ok .sh { fill: var(--ext-f); stroke: var(--ext-s); }
+  svg .n.bad .sh { fill: var(--bad-f); stroke: var(--crit); }
+  svg .n.resp .sh { fill: var(--ok-f); stroke: var(--ok-s); }
+  svg .n.warn .sh { fill: var(--warn-f); stroke: var(--crit); stroke-dasharray: 6 3; }
+  svg .n.stuck .sh { fill: var(--soft); stroke: var(--off-s); stroke-dasharray: 5 4; }
+  svg .n.state .sh { fill: var(--ok-f); stroke: var(--ok-s); }
+  svg .fe path { fill: none; stroke: var(--edge); stroke-width: 1.4; }
+  svg .fe text { fill: var(--muted); font-size: 10.5px; font-weight: 600; paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
+  svg.walking .n { opacity: .25; } svg.walking .fe { opacity: .1; }
+  svg.walking .n.on, svg.walking .fe.on { opacity: 1; }
+  svg.walking .fe.on path { stroke: var(--edge-on); stroke-width: 2.2; }
+  svg.walking .fe.on.tgt path { stroke: var(--stub-s); stroke-width: 2.4; }
+  svg.walking .fe.now path { stroke-dasharray: 6 5; animation: dash .9s linear infinite; }
+  svg.walking .n.now .sh { stroke: var(--accent); stroke-width: 3.2; }
+  @media (prefers-reduced-motion: reduce) { svg.walking .fe.now path { animation: none; } }
+  svg .n.miss .sh, svg .n.missdec .sh, svg .n.missstart .sh { fill: var(--stub-f); stroke: var(--stub-s); stroke-dasharray: 6 3; }
+  svg .n.fix .sh { fill: var(--bg); stroke: var(--stub-s); stroke-dasharray: 2 3; }
+  svg .n.m text.b { fill: var(--stub-s); }
+  svg .fe.dot path { stroke: var(--stub-s); stroke-dasharray: 2 3; }
+  svg .fe.tgt:not(.dot) path { stroke: var(--stub-s); stroke-dasharray: 6 3; }
+  svg .fe.tgt text { fill: var(--stub-s); }
+  svg.built .n.m, svg.built .fe.tgt { display: none; }
+  svg.complete .fe.asis { display: none; }
+  svg .fe.force { display: inline !important; }
+  svg .n { cursor: pointer; } svg .n:focus { outline: none; } svg .n:focus-visible .sh { stroke: var(--accent); stroke-width: 3; }
+  svg .n.sel .sh { stroke-width: 3; stroke: var(--accent); }
+  svg .n .ib circle { fill: var(--crit); } svg .n .ib text { fill: #fff; font-size: 10px; font-weight: 800; }
+  svg text.zone { fill: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .fnode { background: var(--soft); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; }
+  .side ol.fsteps li.fut { opacity: .5; }
+  .fc-table { font-size: 12.5px; margin-top: 10px; }
+  .mode-note { font-size: 12px; color: var(--muted); margin-left: 4px; }
+  svg .fb circle { fill: var(--accent); } svg .fb text { fill: #fff; font-size: 10px; font-weight: 700; }
+  @media (prefers-color-scheme: dark) { svg .fb text { fill: #10131f; } }
+  .shape-legend { display: flex; flex-wrap: wrap; gap: 14px; padding: 8px 6px 2px; font-size: 12px; color: var(--muted); align-items: center; }
+  .fc-wrap .shape-legend svg { width: auto; min-width: 0; height: auto; display: inline-block; vertical-align: -3px; margin-right: 5px; }
+  .scen-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .scen-list button { text-align: left; display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 9px 11px; }
+  .tagk { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .tagk.ok { background: var(--ext-f); color: var(--ext-s); } .tagk.bad { background: var(--bad-f); color: var(--crit); }
+  .tagk.resp { background: var(--ok-f); color: var(--ok-s); } .tagk.stuck { background: var(--soft); color: var(--muted); border: 1px dashed var(--off-s); }
+  .tagk.warn { background: var(--warn-f); color: var(--high); }
+  pre.code { background: var(--soft); border-radius: 8px; padding: 8px 10px; font-size: 11.5px; overflow-x: auto; margin: 4px 0 0; white-space: pre; }
+  .side ol.fsteps { list-style: none; padding: 0; margin: 6px 0 0; counter-reset: fs; }
+  .side ol.fsteps li { padding: 6px 8px 6px 34px; border-radius: 8px; position: relative; cursor: pointer; margin: 1px 0; font-size: 13px; }
+  .side ol.fsteps li::before { counter-increment: fs; content: counter(fs); position: absolute; left: 7px; top: 6px; width: 20px; height: 20px; border-radius: 50%; background: var(--soft); color: var(--muted); font-size: 10.5px; font-weight: 700; display: grid; place-items: center; }
+  .side ol.fsteps li.cur { background: var(--accent-soft); } .side ol.fsteps li.cur::before { background: var(--accent); color: #fff; }
+  .side ol.fsteps li:hover { background: var(--soft); } .side ol.fsteps li.cur:hover { background: var(--accent-soft); }
+  .side ol.fsteps li b { font-weight: 600; }
   footer { color: var(--muted); font-size: 12px; text-align: center; padding: 20px; }
 </style>
 </head>
@@ -193,6 +252,7 @@
 </header>
 <nav class="tabs" aria-label="Sections"><div class="inner" role="tablist">
   <button role="tab" data-tab="arch" aria-selected="true">Architecture</button>
+  <button role="tab" data-tab="flows" aria-selected="false">Flows &amp; examples</button>
   <button role="tab" data-tab="issues" aria-selected="false">Issues &amp; gaps</button>
   <button role="tab" data-tab="usecases" aria-selected="false">Use cases (IT / B2B / B2C)</button>
   <button role="tab" data-tab="ai" aria-selected="false">AI / ML opportunities</button>
@@ -236,6 +296,32 @@
         <tbody id="moduleTable"></tbody>
       </table>
     </div>
+  </div>
+</section>
+
+<!-- ======================= FLOWS ======================= -->
+<section id="tab-flows" hidden>
+  <h2>Every path a request can take</h2>
+  <p class="lead">Each flowchart follows the code exactly as it behaves today, including the paths that end in errors, get stuck or lose data. <b>Complete</b> view adds the steps the project is missing (dashed purple <b>+</b> boxes, placed where they belong) and <b>FIX</b> callouts on the steps that are broken, each tagged with its DTS issue. Pick an example to light up its path and see the request, the response, every step and what ends up in Redis.</p>
+  <div class="arch">
+    <div>
+      <div class="toolbar" id="fcbar"><span class="label">Chart:</span></div>
+      <div class="card diagram fc-wrap">
+        <svg id="fsvg" role="img" aria-label="Flowchart"></svg>
+        <div class="shape-legend">
+          <span><svg width="26" height="14"><rect x="1" y="1" width="24" height="12" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/></svg>Entry point</span>
+          <span><svg width="26" height="14"><rect x="1" y="1" width="24" height="12" rx="3" fill="var(--panel)" stroke="var(--edge)"/></svg>Step</span>
+          <span><svg width="22" height="16"><polygon points="11,1 21,8 11,15 1,8" fill="var(--warn-f)" stroke="var(--warn-s)"/></svg>Decision</span>
+          <span><svg width="26" height="14"><rect x="1" y="1" width="24" height="12" rx="3" fill="var(--ext-f)" stroke="var(--ext-s)"/></svg>Success</span>
+          <span><svg width="26" height="14"><rect x="1" y="1" width="24" height="12" rx="3" fill="var(--ok-f)" stroke="var(--ok-s)"/></svg>HTTP response</span>
+          <span><svg width="26" height="14"><rect x="1" y="1" width="24" height="12" rx="3" fill="var(--bad-f)" stroke="var(--crit)"/></svg>Error / DLQ</span>
+          <span><svg width="26" height="14"><rect x="1" y="1" width="24" height="12" rx="3" fill="var(--soft)" stroke="var(--off-s)" stroke-dasharray="4 3"/></svg>Stuck / lost</span>
+          <span><svg width="26" height="14"><rect x="1" y="1" width="24" height="12" rx="3" fill="var(--stub-f)" stroke="var(--stub-s)" stroke-dasharray="5 2"/></svg>+ Missing step (to build)</span>
+          <span><svg width="26" height="14"><rect x="1" y="1" width="24" height="12" rx="3" fill="none" stroke="var(--stub-s)" stroke-dasharray="2 2"/></svg>FIX callout on a broken step</span>
+        </div>
+      </div>
+    </div>
+    <aside class="card side" id="fside" aria-live="polite"></aside>
   </div>
 </section>
 
@@ -774,6 +860,8 @@ function renderStats() {
   const ucCount = Object.values(usecases).reduce((a, g) => a + g.items.length, 0);
   $('#stats').innerHTML = [
     [nodes.length, 'components mapped'],
+    [charts.length, 'flowcharts'],
+    [charts.reduce((a, c) => a + c.scen.length, 0), 'worked examples'],
     [issues.length, 'issues & gaps'],
     [c('critical'), 'critical'],
     [c('high'), 'high'],
@@ -1135,12 +1223,1095 @@ function renderAI() {
 }
 
 /* =====================================================================
+   FLOWS — complete flowcharts (as built + missing steps) and worked examples
+   ===================================================================== */
+const FMISS = new Set(['miss', 'missdec', 'missstart', 'fix']);
+const FSIZE = { start: [240, 44], missstart: [240, 44], dec: [184, 76], missdec: [184, 76], fix: [236, 0] };
+function fN(id, k, x, y, t, o = {}) {
+  const lines = t.split('\n');
+  const [dw, dh] = FSIZE[k] || [230, 0];
+  return {
+    id, k, x, y, t, lines, w: o.w || dw, h: o.h || dh || Math.max(40, lines.length * 14.5 + 15),
+    iss: o.iss || (k === 'fix' ? (t.match(/DTS-\d+/g) || []) : []), info: o.info || '', m: FMISS.has(k),
+  };
+}
+/* edge: from, to, label, from-anchor, to-anchor (t/b/l/r), options {mode:'asis'|'tgt', via, lp, la} */
+function fE(f, t, l = '', a = 'b', b = 't', o = {}) { return { f, t, l, a, b, ...o }; }
+
+const charts = (() => {
+  /* ---------------- 1. Submit & run a task ---------------- */
+  const L = 130, M = 440, X = 760, P = 1060, Rr = 1320;
+  const life = {
+    id: 'life', name: 'Submit & run a task', W: 1450,
+    intro: 'POST /tasks from the request to its final status: validation, idempotency, the delay queue, the poller, retries and the DLQ. Three places run code: the HTTP request thread, the single scheduler thread that runs the poller, and the execution block that both of them call.',
+    zones: [[20, 16, '① HTTP request thread — POST /tasks'], [20, 1010, '② Execution — RetryHandler → TaskExecutor'], [945, 652, '③ DelayQueuePoller — every 1 s']],
+    nodes: [
+      fN('s_post', 'start', M, 40, 'POST /tasks\ntenantId comes from the JSON body', { w: 250, iss: ['DTS-02'], info: 'No token is needed: SecurityConfig permits /tasks/**. The tenant is whatever the body says ("default" if it is left out).' }),
+      fN('m_auth', 'miss', M, 120, '+ Authenticate + rate-limit\ntenant = JWT claim, not the body', { iss: ['DTS-02', 'DTS-26'], info: 'Require a valid JWT on /tasks/**, take the tenant from its claim, reject a body tenant that differs, and apply a per-tenant rate limit.' }),
+      fN('d_valid', 'dec', M, 215, '@Valid body\npasses?', { info: 'Bean Validation on TaskRequest: name 1–100 chars, payload not null, priority 1–10 (default 5), delaySeconds ≥ 0, maxRetries ≥ 0 (default 3).' }),
+      fN('e_400', 'resp', L, 215, '400 Bad Request\n{field: message}', { info: 'GlobalExceptionHandler turns each failed field into one map entry.' }),
+      fN('d_idem', 'dec', M, 320, 'idempotency key\nalready stored?', { iss: ['DTS-16'], info: 'Key = idempotency:{tenant}:{idempotencyKey}, or an MD5 of name:payload when no key is sent. It is a plain GET here; the SET only happens after the task has been saved (and, for delay 0, after it has run).' }),
+      fN('e_dup', 'resp', L, 320, '201 Created\nthe existing task, not re-run', { info: 'Same 201 as a new task, so a client cannot tell a replay from a fresh submission.' }),
+      fN('m_reserve', 'miss', M, 410, '+ Reserve the key atomically\nSET NX before creating', { iss: ['DTS-16'] }),
+      fN('p_build', 'proc', M, 495, 'Build the Task\nnew UUID · PENDING · retryCount 0'),
+      fN('p_cyc', 'proc', M, 580, 'Cycle check over all tenant tasks\nKEYS scan; new task has no deps', { w: 240, iss: ['DTS-13'], info: 'DagUtils.hasCycle runs over every task of the tenant, loaded with KEYS. The new task has no dependencies yet (dependsOn is ignored at submit), so this cannot find a new cycle — it only costs time.' }),
+      fN('m_deps', 'missdec', M, 675, '+ dependsOn:\nparents done?', { iss: ['DTS-04'] }),
+      fN('m_wait', 'miss', L, 675, '+ Save as WAITING\nreleased when parents complete', { iss: ['DTS-04'] }),
+      fN('d_delay', 'dec', M, 780, 'delaySeconds\n> 0?'),
+      fN('p_zadd', 'proc', X, 780, 'ZADD delayed_tasks:{tenant}\nscore = now + delaySeconds', { iss: ['DTS-19'], info: 'The score is only the due time, so priority never affects the order tasks run in (DTS-19).' }),
+      fN('p_now', 'warn', M, 885, 'Run it now on the HTTP thread\nRetryHandler.handle() · ≈1 s', { iss: ['DTS-17'], info: 'The task is executed before it is saved, inside the request. The client waits for the work, and a crash mid-run leaves no record of the task.' }),
+      fN('c_now', 'fix', L, 885, 'FIX DTS-17\nsave first, ZADD score = now,\nreturn 202; a worker runs it'),
+      fN('p_save', 'proc', X, 885, 'Save task:{t}:{id} + name index\nSET idempotency key (10 min)', { w: 236, iss: ['DTS-16'] }),
+      fN('e_201', 'resp', X, 980, '201 Created\nTaskResponse, status as of now'),
+      fN('m_cron', 'missstart', P, 690, '+ Cron schedule fires\nnext = CronExpression.next()', { iss: ['DTS-21'] }),
+      fN('s_tick', 'start', P, 780, 'Every 1 s\nDelayQueuePoller.poll()'),
+      fN('d_tenant', 'dec', P, 885, 'tenant in the\nhard-coded list?', { iss: ['DTS-11'], info: 'Only "default", "clientA" and "clientB" are polled.' }),
+      fN('e_never', 'stuck', Rr, 885, 'Never polled\nwaits in the ZSET forever', { iss: ['DTS-11'] }),
+      fN('c_tenant', 'fix', Rr, 980, 'FIX DTS-11\nkeep a tenant registry\n(SADD scheduler:tenants)'),
+      fN('p_claim', 'proc', P, 995, 'ZRANGEBYSCORE 0..now\nZREM each due id first', { iss: ['DTS-03'], info: 'The id is removed from the ZSET before the lock is tried, so if locking fails nothing puts it back.' }),
+      fN('d_lock', 'dec', P, 1105, 'SET NX lock:task\n(30 s) acquired?', { iss: ['DTS-03'] }),
+      fN('e_lost', 'stuck', Rr, 1105, 'Skipped → task lost\nalready ZREM\'d; status frozen', { iss: ['DTS-03'] }),
+      fN('c_lock', 'fix', Rr, 1205, 'FIX DTS-03\nclaim only after locking; release\nin finally; re-queue if busy'),
+      fN('p_run', 'warn', P, 1215, 'retryHandler.handle(task)\non the one scheduler thread;\nthe lock is never released', { iss: ['DTS-03', 'DTS-17'] }),
+      fN('m_pool', 'miss', P, 1320, '+ Hand off to the worker pool\nrelease the lock in finally', { iss: ['DTS-17', 'DTS-03'] }),
+      fN('p_exec', 'proc', M, 1060, 'TaskExecutor.processTask\nRUNNING (not saved), 1 s simulated\nwebhook sent either way (finally)', { w: 240, iss: ['DTS-08', 'DTS-23'], info: 'There is no real work: simulateTaskExecution sleeps 1 s and throws only when payload.fail is true. The webhook (if notificationUrl is set) is posted in a finally block, with no timeout.' }),
+      fN('c_exec', 'fix', L, 1060, 'FIX DTS-08 · DTS-23\nreal handler by type + timeout;\nwebhook timeout, retries, HMAC'),
+      fN('d_ok', 'dec', M, 1175, 'work\nsucceeded?', { info: 'Fails when payload.fail is true, or when the payload is missing.' }),
+      fN('m_after', 'miss', L, 1175, '+ On COMPLETED: release WAITING\nchildren · next cron run · history', { w: 236, iss: ['DTS-04', 'DTS-21', 'DTS-18'] }),
+      fN('e_done', 'ok', L, 1265, 'COMPLETED\nsaved to task:{t}:{id}'),
+      fN('d_retry', 'dec', M, 1300, 'retryCount <\nmaxRetries?'),
+      fN('e_dlq', 'bad', L, 1360, 'DLQ · LPUSH dlq:{tenant}\nstatus DLQ; nobody is alerted', { iss: ['DTS-20'] }),
+      fN('m_dlq', 'miss', L, 1455, '+ DLQ API: list · replay · purge\n+ alert when the DLQ grows', { iss: ['DTS-20'] }),
+      fN('p_backoff', 'proc', M, 1420, 'RETRYING · retryCount + 1\nZADD score = now + 2^retryCount s', { w: 240, iss: ['DTS-21'] }),
+      fN('c_backoff', 'fix', M, 1525, 'FIX DTS-21\nper-task RetryPolicy: cap + jitter'),
+    ],
+    edges: [
+      fE('s_post', 'm_auth'), fE('m_auth', 'd_valid'), fE('s_post', 'd_valid', '', 'b', 't', { mode: 'asis' }),
+      fE('d_valid', 'e_400', 'no', 'l', 'r'), fE('d_valid', 'd_idem', 'yes'),
+      fE('d_idem', 'e_dup', 'yes', 'l', 'r'), fE('d_idem', 'm_reserve', 'no'), fE('m_reserve', 'p_build'), fE('d_idem', 'p_build', 'no', 'b', 't', { mode: 'asis' }),
+      fE('p_build', 'p_cyc'),
+      fE('p_cyc', 'm_deps'), fE('m_deps', 'm_wait', 'no', 'l', 'r'), fE('m_deps', 'd_delay', 'yes / none'), fE('p_cyc', 'd_delay', '', 'b', 't', { mode: 'asis' }),
+      fE('m_wait', 'd_delay', 'parents done', 'b', 'l'),
+      fE('d_delay', 'p_zadd', 'yes', 'r', 'l'), fE('d_delay', 'p_now', 'no'),
+      fE('c_now', 'p_now', '', 'r', 'l'),
+      fE('p_zadd', 'p_save'), fE('p_now', 'p_save', 'then', 'r', 'l', { lp: [598, 878], la: 'middle' }), fE('p_save', 'e_201'),
+      fE('p_now', 'p_exec', 'runs inline'), fE('c_exec', 'p_exec', '', 'r', 'l'),
+      fE('m_cron', 'p_zadd', '', 'l', 't'),
+      fE('p_zadd', 's_tick', 'when due', 'r', 'l', { lp: [907, 773], la: 'middle' }),
+      fE('s_tick', 'd_tenant'),
+      fE('d_tenant', 'e_never', 'no', 'r', 'l'), fE('c_tenant', 'e_never', '', 't', 'b'),
+      fE('d_tenant', 'p_claim', 'yes'), fE('p_claim', 'd_lock'),
+      fE('d_lock', 'e_lost', 'no', 'r', 'l'), fE('c_lock', 'e_lost', '', 't', 'b'),
+      fE('d_lock', 'p_run', 'yes'),
+      fE('p_run', 'p_exec', 'runs block ②', 'l', 'r', { mode: 'asis', via: [[895, 1215], [895, 1060]], lp: [720, 1052], la: 'middle' }),
+      fE('p_run', 'm_pool'), fE('m_pool', 'p_exec', '', 'l', 'r', { via: [[910, 1320], [910, 1060]] }),
+      fE('p_exec', 'd_ok'),
+      fE('d_ok', 'm_after', 'yes', 'l', 'r'), fE('m_after', 'e_done'), fE('d_ok', 'e_done', 'yes', 'l', 't', { mode: 'asis' }),
+      fE('d_ok', 'd_retry', 'no (threw)'),
+      fE('d_retry', 'e_dlq', 'no', 'l', 't'), fE('e_dlq', 'm_dlq'),
+      fE('d_retry', 'p_backoff', 'yes'), fE('c_backoff', 'p_backoff', '', 't', 'b'),
+      fE('p_backoff', 'd_tenant', 'back in the ZSET — polled again in 2^n s', 'r', 'l', { via: [[930, 1420], [930, 885]], lp: [740, 1412], la: 'middle' }),
+      fE('m_dlq', 'd_tenant', 'replay', 'b', 'l', { via: [[130, 1580], [930, 1580], [930, 885]], lp: [530, 1572], la: 'middle' }),
+    ],
+    scen: [
+      {
+        id: 'L1', name: 'Run now and succeed', tag: 'ok', tagText: '201 · COMPLETED',
+        req: `POST /tasks
+{ "name": "send-welcome", "payload": { "userId": 42 },
+  "tenantId": "default", "delaySeconds": 0 }`,
+        path: [
+          ['s_post', 'The request arrives. No token is needed: /tasks/** is permitAll.'],
+          ['d_valid', 'Valid. priority defaults to 5 and maxRetries to 3.'],
+          ['d_idem', 'No idempotencyKey, so the key is an MD5 of "send-welcome:{userId=42}". Not seen before.'],
+          ['p_build', 'The task gets a UUID and status PENDING (in memory, not saved yet).'],
+          ['p_cyc', 'Every task of the tenant is loaded with KEYS for a cycle check that cannot fail.'],
+          ['d_delay', 'delaySeconds is 0…'],
+          ['p_now', '…so RetryHandler.handle() runs right here, on the HTTP thread. The client waits.'],
+          ['p_exec', 'Status RUNNING in memory, 1 s of simulated work. No notificationUrl, so no webhook.'],
+          ['d_ok', 'No exception.'],
+          ['e_done', 'Status COMPLETED, saved to Redis for the first time.'],
+          ['p_save', 'Back in createTask: saved again with the name index; idempotency key stored for 10 min.', 1],
+          ['e_201', '201 Created, about 1 s after the request.'],
+        ],
+        resp: `201 Created        (after ≈1 s — the task ran inside the request)
+{ "id": "7c1e…", "name": "send-welcome", "status": "COMPLETED",
+  "priority": 5, "retryCount": 0, "maxRetries": 3, … }`,
+        redis: `task:default:7c1e…               {… "status":"COMPLETED" …}
+task:name:default:send-welcome   7c1e…
+idempotency:default:<md5>        7c1e…    TTL 10 min`,
+        note: 'The client pays for the work, and the task only exists in Redis after it has run. If the instance dies mid-run there is no trace of it (DTS-17).',
+      },
+      {
+        id: 'L2', name: 'Delayed 10 s, then succeeds', tag: 'ok', tagText: '201 · COMPLETED at +10 s',
+        req: `POST /tasks
+{ "name": "nightly-report", "payload": { "day": "2026-12-06" },
+  "tenantId": "default", "delaySeconds": 10,
+  "notificationUrl": "http://localhost:4000/webhook" }`,
+        path: [
+          ['s_post', 'The request arrives.'], ['d_valid', 'Valid.'], ['d_idem', 'New key.'], ['p_build', 'UUID a91f…, PENDING.'],
+          ['p_cyc', 'KEYS scan, no cycle.'], ['d_delay', 'delaySeconds is 10.'],
+          ['p_zadd', 'ZADD delayed_tasks:default with score = now + 10.'],
+          ['p_save', 'Task and name index saved; idempotency key stored.'],
+          ['e_201', '201 Created straight away, status PENDING.'],
+          ['s_tick', 'At +10 s a poll finds the task due.', 1],
+          ['d_tenant', '"default" is one of the three polled tenants.'],
+          ['p_claim', 'ZRANGEBYSCORE returns a91f…; ZREM removes it from the ZSET.'],
+          ['d_lock', 'lock:task:a91f… is set for 30 s.'],
+          ['p_run', 'handle() runs on the scheduler thread — every other due task waits behind it.'],
+          ['p_exec', '1 s of simulated work; the webhook POSTs {"status":"COMPLETED"} to the mock server.'],
+          ['d_ok', 'No exception.'],
+          ['e_done', 'COMPLETED is saved. The lock is left behind until it expires at +40 s.'],
+        ],
+        resp: `201 Created        (immediately)
+{ "id": "a91f…", "status": "PENDING", "retryCount": 0, … }
+
+GET /tasks/a91f…  (X-Tenant-ID: default) after ~11 s
+→ 200 { … "status": "COMPLETED" … }`,
+        redis: `delayed_tasks:default            (a91f… removed by the poller)
+task:default:a91f…               {… "status":"COMPLETED" …}
+lock:task:a91f…                  still set until ≈ +40 s`,
+        note: 'The happy path works, but the lock is never released (DTS-03) and the work runs on the only scheduler thread (DTS-17).',
+      },
+      {
+        id: 'L3', name: 'Invalid body', tag: 'resp', tagText: '400',
+        req: `POST /tasks
+{ "name": "", "payload": {}, "priority": 11 }`,
+        path: [
+          ['s_post', 'The request arrives.'],
+          ['d_valid', 'name is blank and priority is above 10.'],
+          ['e_400', 'GlobalExceptionHandler returns one entry per failed field.'],
+        ],
+        resp: `400 Bad Request
+{ "name": "Task name must not be blank",
+  "priority": "Priority must not exceed 10" }`,
+        redis: 'Nothing is written.',
+      },
+      {
+        id: 'L4', name: 'Same idempotency key twice', tag: 'resp', tagText: '201 · same task',
+        req: `POST /tasks      (sent again 2 minutes after the first)
+{ "name": "charge-order-981", "payload": { "orderId": 981 },
+  "idempotencyKey": "order-981" }`,
+        path: [
+          ['s_post', 'The second request arrives.'],
+          ['d_valid', 'Valid.'],
+          ['d_idem', 'idempotency:default:order-981 holds the first task\'s id (it expires after 10 min).'],
+          ['e_dup', 'The stored task is loaded and returned; nothing runs again.'],
+        ],
+        resp: `201 Created
+{ "id": "<id of the first task>", "status": "COMPLETED", … }`,
+        redis: 'Unchanged.',
+        note: 'Correct result, but the status is 201 like a new task, and after 10 minutes the same key creates a second task. Two requests sent close together can both get through (see "Two identical requests at once" and DTS-16).',
+      },
+      {
+        id: 'L5', name: 'Fails, 1 retry allowed → DLQ', tag: 'bad', tagText: 'DLQ after 2 attempts',
+        req: `POST /tasks
+{ "name": "always-fails", "payload": { "fail": true },
+  "maxRetries": 1, "delaySeconds": 0 }`,
+        path: [
+          ['s_post', 'The request arrives.'], ['d_valid', 'Valid.'], ['d_idem', 'New key.'], ['p_build', 'UUID f00d…, PENDING.'], ['p_cyc', 'No cycle.'],
+          ['d_delay', 'delaySeconds is 0, so it runs now.'],
+          ['p_now', 'handle() on the HTTP thread.'],
+          ['p_exec', 'Throws "Forced failure for DLQ test". Status FAILED; a webhook (if set) would say FAILED.'],
+          ['d_ok', 'It threw.'],
+          ['d_retry', '0 < 1, so retry.'],
+          ['p_backoff', 'retryCount 1, status RETRYING, ZADD score = now + 2^1 = 2 s.'],
+          ['p_save', 'createTask carries on: task saved, key stored.', 1],
+          ['e_201', '201 Created with status RETRYING.'],
+          ['d_tenant', 'At +2 s the poller sees it ("default" is polled).', 1],
+          ['p_claim', 'ZREM.'],
+          ['d_lock', 'First lock on this id → acquired, held until +32 s.'],
+          ['p_run', 'handle() on the scheduler thread.'],
+          ['p_exec', 'Fails again.'],
+          ['d_ok', 'It threw.'],
+          ['d_retry', '1 < 1 is false.'],
+          ['e_dlq', 'Status DLQ, log "Moved to DLQ after max retries", LPUSH dlq:default.'],
+        ],
+        resp: `201 Created
+{ "id": "f00d…", "status": "RETRYING", "retryCount": 1, "maxRetries": 1, … }`,
+        redis: `task:default:f00d…     {… "status":"DLQ", "retryCount":1,
+                        "log":"Moved to DLQ after max retries" …}
+dlq:default            [ {…f00d…} ]
+lock:task:f00d…        until ≈ +32 s`,
+        note: 'This is the one retry path that works, and only because the first attempt ran on the HTTP thread without a lock. There is no API to look at or replay the DLQ (DTS-20).',
+      },
+      {
+        id: 'L6', name: 'Fails, 3 retries allowed → retry lost', tag: 'stuck', tagText: 'stuck in RETRYING',
+        req: `POST /tasks
+{ "name": "flaky-sync", "payload": { "fail": true },
+  "maxRetries": 3, "delaySeconds": 0 }`,
+        path: [
+          ['s_post', 'The request arrives.'], ['d_valid', 'Valid.'], ['d_idem', 'New key.'], ['p_build', 'UUID b0b0…'], ['p_cyc', 'No cycle.'],
+          ['d_delay', 'delaySeconds is 0.'], ['p_now', 'Runs on the HTTP thread.'], ['p_exec', 'Throws.'], ['d_ok', 'It threw.'],
+          ['d_retry', '0 < 3.'],
+          ['p_backoff', 'retryCount 1, ZADD now + 2 s. The client gets 201 RETRYING.'],
+          ['d_tenant', 'At +2 s the poller sees it.'],
+          ['p_claim', 'ZREM.'],
+          ['d_lock', 'Acquired — and held until +32 s, because nothing releases it.'],
+          ['p_run', 'handle() on the scheduler thread.'],
+          ['p_exec', 'Throws again.'], ['d_ok', 'It threw.'], ['d_retry', '1 < 3.'],
+          ['p_backoff', 'retryCount 2, ZADD now + 2^2 = 4 s.'],
+          ['d_tenant', 'At +6 s it is due again.'],
+          ['p_claim', 'ZREM — the id leaves the ZSET for good.'],
+          ['d_lock', 'lock:task:b0b0… is still there from +2 s → not acquired.'],
+          ['e_lost', 'Logged "Skipping task…: already locked" and dropped. Status RETRYING, retryCount 2, forever.'],
+        ],
+        resp: `201 Created
+{ "id": "b0b0…", "status": "RETRYING", "retryCount": 1, "maxRetries": 3, … }`,
+        redis: `task:default:b0b0…     {… "status":"RETRYING", "retryCount":2 …}   ← never changes
+delayed_tasks:default  (no entry for b0b0…)
+dlq:default            (nothing — it never reaches the DLQ)`,
+        note: 'Any retry that comes due within 30 s of the previous attempt is silently lost. With the default backoff (2, 4, 8, 16 s) that is every retry, so the default maxRetries 3 never reaches the DLQ (DTS-03).',
+      },
+      {
+        id: 'L7', name: 'Delayed 5 s, fails, no retries → DLQ', tag: 'bad', tagText: 'DLQ',
+        req: `POST /tasks
+{ "name": "one-shot", "payload": { "fail": true },
+  "maxRetries": 0, "delaySeconds": 5 }`,
+        path: [
+          ['s_post', 'The request arrives.'], ['d_valid', 'Valid.'], ['d_idem', 'New key.'], ['p_build', 'UUID 05e7…'], ['p_cyc', 'No cycle.'],
+          ['d_delay', 'delaySeconds is 5.'], ['p_zadd', 'ZADD now + 5.'], ['p_save', 'Saved as PENDING.'], ['e_201', '201 PENDING.'],
+          ['d_tenant', 'At +5 s the poller sees it.', 1],
+          ['p_claim', 'ZREM.'], ['d_lock', 'Acquired.'], ['p_run', 'handle() on the scheduler thread.'],
+          ['p_exec', 'Throws.'], ['d_ok', 'It threw.'],
+          ['d_retry', '0 < 0 is false.'],
+          ['e_dlq', 'Status DLQ, LPUSH dlq:default.'],
+        ],
+        resp: `201 Created
+{ "id": "05e7…", "status": "PENDING", "maxRetries": 0, … }`,
+        redis: `task:default:05e7…     {… "status":"DLQ" …}
+dlq:default            [ {…05e7…} ]`,
+      },
+      {
+        id: 'L8', name: 'Tenant not in the poller list', tag: 'stuck', tagText: 'never runs',
+        req: `POST /tasks
+{ "name": "invoice-run", "payload": {}, "tenantId": "acme",
+  "delaySeconds": 10 }`,
+        path: [
+          ['s_post', 'The request arrives for tenant "acme".'], ['d_valid', 'Valid.'], ['d_idem', 'New key.'], ['p_build', 'UUID ac3e…'], ['p_cyc', 'No cycle.'],
+          ['d_delay', 'delaySeconds is 10.'], ['p_zadd', 'ZADD delayed_tasks:acme.'], ['p_save', 'Saved as PENDING.'], ['e_201', '201 PENDING.'],
+          ['s_tick', 'The poller runs every second…', 1],
+          ['d_tenant', '…but only for default, clientA and clientB.'],
+          ['e_never', 'delayed_tasks:acme is never read. The task stays PENDING forever.'],
+        ],
+        resp: `201 Created
+{ "id": "ac3e…", "status": "PENDING", … }`,
+        redis: `delayed_tasks:acme     { ac3e…: <due time> }   ← never read
+task:acme:ac3e…        {… "status":"PENDING" …}`,
+        note: 'With delaySeconds 0 the first attempt would still run (on the HTTP thread), but any retry would end up here (DTS-11).',
+      },
+      {
+        id: 'L9', name: 'Two identical requests at once', tag: 'warn', tagText: 'runs twice',
+        req: `POST /tasks   ×2, sent 200 ms apart
+{ "name": "pay-77", "payload": { "amount": 77 },
+  "idempotencyKey": "pay-77", "delaySeconds": 0 }`,
+        path: [
+          ['s_post', 'The second request arrives while the first is still running.'],
+          ['d_valid', 'Valid.'],
+          ['d_idem', 'The first request only stores the key after its 1 s run, so the key is not there yet.'],
+          ['p_build', 'A second UUID.'], ['p_cyc', 'No cycle.'], ['d_delay', '0.'],
+          ['p_now', 'The same work runs a second time.'],
+          ['p_exec', 'Simulated 1 s.'], ['d_ok', 'Succeeds.'], ['e_done', 'COMPLETED.'],
+          ['p_save', 'SET overwrites the key with the second id.', 1],
+          ['e_201', 'Both callers get 201, with different ids.'],
+        ],
+        resp: `201 Created  { "id": "1111…", "status": "COMPLETED" }   (first request)
+201 Created  { "id": "2222…", "status": "COMPLETED" }   (second request)`,
+        redis: `task:default:1111…  and  task:default:2222…
+idempotency:default:pay-77   2222…`,
+        note: 'The key is checked with GET and written with SET much later. Reserve it with SET NX before doing anything (DTS-16).',
+      },
+      {
+        id: 'T1', name: 'How it should work', tag: 'ok', tagText: 'target', view: 'complete',
+        req: `POST /tasks
+Authorization: Bearer <token for tenant clientA>
+{ "name": "load", "payload": { "file": "s3://…/day.csv" },
+  "dependsOn": ["extract"], "delaySeconds": 0 }`,
+        path: [
+          ['s_post', 'The request arrives with a token.'],
+          ['m_auth', 'Token checked; the tenant is clientA from the claim; within the rate limit.'],
+          ['d_valid', 'Valid.'],
+          ['d_idem', 'Not seen.'],
+          ['m_reserve', 'SET NX reserves the key, so a parallel duplicate gets the same task back.'],
+          ['p_build', 'UUID, PENDING.'],
+          ['p_cyc', 'Cycle check, now with the real dependsOn edges and a tenant index instead of KEYS.'],
+          ['m_deps', 'The parent "extract" is COMPLETED, so the task can be queued.'],
+          ['d_delay', 'Every task goes to the ZSET; delay 0 just means score = now.'],
+          ['p_zadd', 'ZADD delayed_tasks:clientA, score = now.'],
+          ['p_save', 'Saved before anything runs.'],
+          ['e_201', 'The API answers at once — ideally 202 Accepted with status PENDING.'],
+          ['s_tick', 'The next poll.', 1],
+          ['d_tenant', 'Tenants come from a registry, so every tenant is polled.'],
+          ['p_claim', 'Due ids are claimed together with the lock (one Lua script).'],
+          ['d_lock', 'Locked with an owner id.'],
+          ['p_run', 'The poller only dispatches…'],
+          ['m_pool', '…to the worker pool, which releases the lock in finally.'],
+          ['p_exec', 'A real handler chosen by task type, with a timeout; signed webhook.'],
+          ['d_ok', 'Succeeds.'],
+          ['m_after', 'Waiting children are released, the next cron run is scheduled, a history row is written.'],
+          ['e_done', 'COMPLETED.'],
+        ],
+        resp: `202 Accepted
+{ "id": "5a1d…", "status": "PENDING" }`,
+        redis: `task:clientA:5a1d…            {… "status":"COMPLETED" …}
+scheduler:tenants             { …, clientA }
+lock:task:5a1d…               (released)`,
+        note: 'Fixes on this path: DTS-02, DTS-26, DTS-16, DTS-04, DTS-13, DTS-17, DTS-11, DTS-03, DTS-08, DTS-23, DTS-21, DTS-18.',
+      },
+    ],
+  };
+
+  /* ---------------- 2. Add dependencies ---------------- */
+  const dl = 170, dm = 500, dr = 820;
+  const deps = {
+    id: 'deps', name: 'Add dependencies', W: 1000,
+    intro: 'POST /tasks/dependencies stores "this task depends on these tasks", by name. Only the DAG runner reads these edges; the poller and the run-now path ignore them.',
+    nodes: [
+      fN('s', 'start', dm, 40, 'POST /tasks/dependencies\nX-Tenant-ID · {taskName, dependsOn}', { w: 260 }),
+      fN('m_auth', 'miss', dm, 120, '+ Authenticate; tenant from\nthe token, not the header', { iss: ['DTS-02'] }),
+      fN('d_valid', 'dec', dm, 215, '@Valid body?'),
+      fN('e_400v', 'resp', dl, 215, '400 Bad Request\n{field: message}'),
+      fN('d_task', 'dec', dm, 320, 'taskName\nfound by name?'),
+      fN('d_deps', 'dec', dm, 430, 'every dependsOn\nname found?'),
+      fN('e_500', 'bad', dl, 375, '500 Internal Server Error\n{"error":"Internal server error"}', { w: 250, info: 'An unknown name throws IllegalArgumentException, but this endpoint only maps IllegalStateException to 400, so a typo comes back as a bare 500 with no hint which name was wrong.' }),
+      fN('p_keys', 'proc', dm, 535, 'Load all tasks + deps (KEYS)\nadd the new edges in memory', { iss: ['DTS-13'] }),
+      fN('d_cyc', 'dec', dm, 640, 'creates a\ncycle?'),
+      fN('e_400c', 'resp', dl, 640, '400 Bad Request\n{"error":"🚫 … a cycle."}'),
+      fN('p_save', 'proc', dm, 745, 'DEL + SADD task:deps:{t}:{id}\nreplaces any earlier deps'),
+      fN('c_ign', 'fix', dr, 745, 'FIX DTS-04\nthe poller never reads task:deps;\na due task runs anyway'),
+      fN('m_eval', 'miss', dm, 840, '+ Re-check the task now: hold it\nin WAITING until parents finish', { w: 240, iss: ['DTS-04'] }),
+      fN('e_200', 'resp', dm, 935, '200 OK\n{"message":"✅ Dependencies added…"}', { w: 250 }),
+    ],
+    edges: [
+      fE('s', 'm_auth'), fE('m_auth', 'd_valid'), fE('s', 'd_valid', '', 'b', 't', { mode: 'asis' }),
+      fE('d_valid', 'e_400v', 'no', 'l', 'r'), fE('d_valid', 'd_task', 'yes'),
+      fE('d_task', 'e_500', 'no', 'l', 'r'), fE('d_task', 'd_deps', 'yes'),
+      fE('d_deps', 'e_500', 'no', 'l', 'r'), fE('d_deps', 'p_keys', 'yes'),
+      fE('p_keys', 'd_cyc'), fE('d_cyc', 'e_400c', 'yes', 'l', 'r'), fE('d_cyc', 'p_save', 'no'),
+      fE('c_ign', 'p_save', '', 'l', 'r'),
+      fE('p_save', 'm_eval'), fE('m_eval', 'e_200'), fE('p_save', 'e_200', '', 'b', 't', { mode: 'asis' }),
+    ],
+    scen: [
+      {
+        id: 'D1', name: 'B depends on A', tag: 'resp', tagText: '200',
+        req: `POST /tasks/dependencies
+X-Tenant-ID: default
+{ "taskName": "B", "dependsOn": ["A"] }`,
+        path: [
+          ['s', 'The request arrives; no token needed.'], ['d_valid', 'Valid.'],
+          ['d_task', 'task:name:default:B → B\'s id.'], ['d_deps', 'task:name:default:A → A\'s id.'],
+          ['p_keys', 'All tasks and dependency sets of the tenant are loaded with KEYS; B → A is added in memory.'],
+          ['d_cyc', 'No cycle.'], ['p_save', 'task:deps:default:<B> = { <A> }.'], ['e_200', 'Done.'],
+        ],
+        resp: `200 OK
+{ "message": "✅ Dependencies added successfully." }`,
+        redis: 'task:deps:default:<B-id>   SET { <A-id> }',
+        note: 'If A and B were submitted with delaySeconds 0 they have already run, in any order. Even with a delay, the poller runs B when it is due whether A has finished or not (DTS-04).',
+      },
+      {
+        id: 'D2', name: 'A depends on B (cycle)', tag: 'resp', tagText: '400',
+        req: `POST /tasks/dependencies
+X-Tenant-ID: default
+{ "taskName": "A", "dependsOn": ["B"] }      (after D1)`,
+        path: [
+          ['s', 'The request arrives.'], ['d_valid', 'Valid.'], ['d_task', 'A found.'], ['d_deps', 'B found.'],
+          ['p_keys', 'B → A already exists; A → B is added in memory.'],
+          ['d_cyc', 'Topological sort can\'t finish: cycle.'],
+          ['e_400c', 'Rejected; nothing is saved.'],
+        ],
+        resp: `400 Bad Request
+{ "error": "🚫 Adding these dependencies would introduce a cycle." }`,
+        redis: 'Unchanged.',
+      },
+      {
+        id: 'D3', name: 'Typo in a dependency name', tag: 'bad', tagText: '500',
+        req: `POST /tasks/dependencies
+X-Tenant-ID: default
+{ "taskName": "B", "dependsOn": ["Z"] }`,
+        path: [
+          ['s', 'The request arrives.'], ['d_valid', 'Valid.'], ['d_task', 'B found.'],
+          ['d_deps', '"Z" has no task:name entry → IllegalArgumentException.'],
+          ['e_500', 'The controller only maps IllegalStateException to 400, so this becomes a generic 500.'],
+        ],
+        resp: `500 Internal Server Error
+{ "error": "Internal server error" }`,
+        redis: 'Unchanged.',
+        note: 'A client mistake reported as a server error, with the useful message thrown away.',
+      },
+    ],
+  };
+
+  /* ---------------- 3. Run the DAG ---------------- */
+  const gl = 170, gm = 520, gr = 860, rail = 700;
+  const dag = {
+    id: 'dag', name: 'Run the DAG', W: 1060,
+    intro: 'POST /dag/run (ADMIN only) makes one pass over a tenant\'s tasks and runs those whose parents are COMPLETED. It is the only code that honours dependencies, and it uses its own simulated runner instead of the real execution block.',
+    nodes: [
+      fN('s', 'start', gm, 40, 'POST /dag/run\nBearer token · X-Tenant-ID'),
+      fN('d_tok', 'dec', gm, 140, 'token valid and\nsub = user name?', { iss: ['DTS-15'], info: 'See the "Login & tokens" chart for exactly how the filter decides.' }),
+      fN('e_401', 'resp', gl, 140, '401 Unauthorized'),
+      fN('c_tok', 'fix', gr, 140, 'FIX DTS-15\nbad signature / expired → 500;\ncatch JwtException → 401'),
+      fN('d_role', 'dec', gm, 250, 'role claim\n= ADMIN?', { iss: ['DTS-01'], info: '@PreAuthorize("hasRole(\'ADMIN\')"). The role comes from the token, and anyone can get an ADMIN token (DTS-01).' }),
+      fN('e_403', 'resp', gl, 250, '403 Forbidden'),
+      fN('m_ten', 'miss', gm, 345, '+ X-Tenant-ID must match\nthe token\'s tenant claim', { iss: ['DTS-02'] }),
+      fN('m_auto', 'missstart', gr, 430, '+ Triggered when a parent\ncompletes (no manual call)', { iss: ['DTS-04', 'DTS-06'] }),
+      fN('p_load', 'proc', gm, 430, 'Load tenant tasks + deps (KEYS)\ntopological sort (Kahn)', { iss: ['DTS-13'] }),
+      fN('p_sort', 'warn', gm, 520, 'Re-sort by priority, high first\n— topological order is lost', { iss: ['DTS-05'] }),
+      fN('c_sort', 'fix', gr, 525, 'FIX DTS-05\nKahn\'s algorithm with a priority\nqueue of READY tasks only'),
+      fN('d_more', 'dec', gm, 625, 'another task\nin the list?'),
+      fN('e_end', 'resp', gl, 625, '200 OK\n"✅ DAG execution triggered…"'),
+      fN('c_end', 'fix', gl, 725, 'FIX DTS-04 · DTS-05\none pass only: children of tasks\nfinished now wait for a new call'),
+      fN('d_comp', 'dec', gm, 735, 'already\nCOMPLETED?'),
+      fN('d_deps', 'dec', gm, 845, 'all parents\nCOMPLETED?'),
+      fN('d_due', 'dec', gm, 955, 'createdAt + delay\n≤ now?'),
+      fN('d_lock', 'dec', gm, 1065, 'SET NX lock:task\n(60 s) acquired?'),
+      fN('d_max', 'dec', gm, 1175, 'retryCount ≥\nmaxRetries?'),
+      fN('p_dlqs', 'bad', gl, 1175, 'status DLQ without running\n(not pushed to dlq:{tenant})', { iss: ['DTS-06'] }),
+      fN('p_sim', 'warn', gm, 1285, 'Simulated run: RETRYING,\nsleep 300 ms, COMPLETED;\nlock released', { iss: ['DTS-06'], info: 'TaskRunner never calls TaskExecutor: no handler, no webhook, no metrics, no real retry. On an exception it sets FAILED and stops.' }),
+      fN('c_sim', 'fix', gr, 1285, 'FIX DTS-06\nreuse RetryHandler / TaskExecutor:\none pipeline, real retries + DLQ'),
+    ],
+    edges: [
+      fE('d_tok', 'e_401', 'no', 'l', 'r'), fE('s', 'd_tok'), fE('c_tok', 'd_tok', '', 'l', 'r'),
+      fE('d_tok', 'd_role', 'yes'), fE('d_role', 'e_403', 'no', 'l', 'r'),
+      fE('d_role', 'm_ten', 'yes'), fE('m_ten', 'p_load'), fE('d_role', 'p_load', 'yes', 'b', 't', { mode: 'asis' }),
+      fE('m_auto', 'p_load', '', 'l', 'r'),
+      fE('p_load', 'p_sort'), fE('c_sort', 'p_sort', '', 'l', 'r'), fE('p_sort', 'd_more'),
+      fE('d_more', 'e_end', 'no', 'l', 'r'), fE('c_end', 'e_end', '', 't', 'b'),
+      fE('d_more', 'd_comp', 'yes'),
+      fE('d_comp', 'd_more', 'yes: skip', 'r', 'r', { via: [[rail, 735], [rail, 625]] }),
+      fE('d_comp', 'd_deps', 'no'),
+      fE('d_deps', 'd_more', 'no: skip', 'r', 'r', { via: [[rail, 845], [rail, 625]] }),
+      fE('d_deps', 'd_due', 'yes'),
+      fE('d_due', 'd_more', 'no: skip', 'r', 'r', { via: [[rail, 955], [rail, 625]] }),
+      fE('d_due', 'd_lock', 'yes'),
+      fE('d_lock', 'd_more', 'no: skip', 'r', 'r', { via: [[rail, 1065], [rail, 625]] }),
+      fE('d_lock', 'd_max', 'yes'),
+      fE('d_max', 'p_dlqs', 'yes', 'l', 'r'), fE('d_max', 'p_sim', 'no'),
+      fE('p_dlqs', 'd_more', '', 'b', 'r', { via: [[gl, 1370], [rail, 1370], [rail, 625]] }),
+      fE('p_sim', 'd_more', 'next task', 'b', 'r', { via: [[gm, 1370], [rail, 1370], [rail, 625]], lp: [610, 1362], la: 'middle' }),
+      fE('c_sim', 'p_sim', '', 'l', 'r'),
+    ],
+    scen: [
+      {
+        id: 'G1', name: 'Chain A → B → C needs three calls', tag: 'warn', tagText: 'only A runs',
+        req: `# Setup. acme is not polled (DTS-11), so only /dag/run will run these.
+POST /tasks {"name":"A","priority":1,"delaySeconds":1,"tenantId":"acme","payload":{}}
+POST /tasks {"name":"B","priority":5,"delaySeconds":1,"tenantId":"acme","payload":{}}
+POST /tasks {"name":"C","priority":9,"delaySeconds":1,"tenantId":"acme","payload":{}}
+POST /tasks/dependencies  X-Tenant-ID: acme  {"taskName":"B","dependsOn":["A"]}
+POST /tasks/dependencies  X-Tenant-ID: acme  {"taskName":"C","dependsOn":["B"]}
+
+POST /dag/run
+Authorization: Bearer <ADMIN token>
+X-Tenant-ID: acme`,
+        path: [
+          ['s', 'An ADMIN token and tenant acme.'],
+          ['d_tok', 'Valid token for user "admin".'],
+          ['d_role', 'ADMIN.'],
+          ['p_load', 'A, B, C and the edges B→A, C→B. Topological order: A, B, C.'],
+          ['p_sort', 'Re-sorted by priority: C (9), B (5), A (1).'],
+          ['d_more', 'C first.'], ['d_comp', 'C is PENDING.'], ['d_deps', 'C needs B, which isn\'t done → skip.'],
+          ['d_more', 'Then B.'], ['d_comp', 'PENDING.'], ['d_deps', 'B needs A, which isn\'t done yet → skip.'],
+          ['d_more', 'Then A.'], ['d_comp', 'PENDING.'], ['d_deps', 'A has no parents.'],
+          ['d_due', 'Created more than 1 s ago.'], ['d_lock', 'Locked for 60 s.'], ['d_max', '0 ≥ 3? No.'],
+          ['p_sim', 'A: RETRYING → 300 ms → COMPLETED; lock released.'],
+          ['d_more', 'End of the list.'],
+          ['e_end', '200. Only A ran. B needs a second call and C a third.'],
+        ],
+        resp: `200 OK
+"✅ DAG execution triggered for tenant: acme"`,
+        redis: `task:acme:<A>   {… "status":"COMPLETED" …}
+task:acme:<B>   {… "status":"PENDING" …}
+task:acme:<C>   {… "status":"PENDING" …}`,
+        note: 'Had A, B and C belonged to a polled tenant, the poller would already have run all three at +1 s, ignoring the dependencies (DTS-04). Inside the DAG pass, the priority re-sort means a chain of length n needs n calls (DTS-05).',
+      },
+      {
+        id: 'G2', name: 'USER token', tag: 'resp', tagText: '403',
+        req: `POST /auth/login {"username":"user","role":"USER","tenantId":"acme"}
+POST /dag/run
+Authorization: Bearer <that token>
+X-Tenant-ID: acme`,
+        path: [['s', 'A USER token.'], ['d_tok', 'Valid; "user" matches the loaded user.'], ['d_role', 'ROLE_USER.'], ['e_403', 'Forbidden.']],
+        resp: '403 Forbidden',
+      },
+      {
+        id: 'G3', name: 'Token for "bob"', tag: 'resp', tagText: '401',
+        req: `POST /auth/login {"username":"bob","role":"ADMIN","tenantId":"acme"}
+POST /dag/run
+Authorization: Bearer <that token>`,
+        path: [['s', 'An ADMIN token for "bob".'], ['d_tok', 'Any name except "admin" loads the account "user"; "bob" ≠ "user", so the request stays anonymous.'], ['e_401', 'Unauthorized.']],
+        resp: '401 Unauthorized',
+        note: 'Ask for username "admin" instead and the same request succeeds — see "Login & tokens" (DTS-01).',
+      },
+    ],
+  };
+
+  /* ---------------- 4. Read & manage tasks ---------------- */
+  const rl = 170, rm = 500, rr = 830;
+  const read = {
+    id: 'read', name: 'Read & manage tasks', W: 1010,
+    intro: 'GET /tasks/{id} is the only read endpoint. Listing, cancelling, pausing and the DLQ have no API at all; they are shown below as missing entry points.',
+    zones: [[20, 525, 'Missing endpoints — DTS-20 · DTS-26']],
+    nodes: [
+      fN('s', 'start', rm, 40, 'GET /tasks/{id}\nheader X-Tenant-ID', { iss: ['DTS-02'] }),
+      fN('m_auth', 'miss', rm, 120, '+ Authenticate; the token\'s tenant\nmust equal X-Tenant-ID', { w: 240, iss: ['DTS-02'] }),
+      fN('d_hdr', 'dec', rm, 215, 'X-Tenant-ID\npresent?'),
+      fN('e_400h', 'resp', rl, 215, '400 Bad Request\nmissing request header', { info: 'Produced by Spring\'s error page. /error is not in the permitAll list, so with Spring Security 6 the caller may get a 401 instead — worth checking.' }),
+      fN('d_found', 'dec', rm, 320, 'task:{t}:{id}\nexists?'),
+      fN('e_404', 'resp', rl, 320, '404 Not Found\ndefault Spring error body', { info: 'TaskNotFoundException is annotated 404. As with the 400, the error page may come back as 401 because /error is not permitted.' }),
+      fN('e_200', 'resp', rm, 425, '200 OK\nfull Task JSON, payload included'),
+      fN('c_ten', 'fix', rr, 425, 'FIX DTS-02\nanyone can read any tenant\'s task\nby sending its X-Tenant-ID'),
+      fN('m_list', 'missstart', rl, 575, '+ GET /tasks?status=&page=', { w: 230 }),
+      fN('m_listr', 'miss', rl, 665, '+ page a per-tenant index\n(SSCAN, no KEYS)', { iss: ['DTS-20', 'DTS-13'] }),
+      fN('m_cancel', 'missstart', rm, 575, '+ DELETE /tasks/{id}  ·  PATCH pause', { w: 250 }),
+      fN('m_cancelr', 'miss', rm, 665, '+ ZREM + status CANCELLED;\npause/resume keeps it parked', { iss: ['DTS-20', 'DTS-26'] }),
+      fN('m_dlq', 'missstart', rr, 575, '+ GET /dlq · POST /dlq/{id}/replay', { w: 250 }),
+      fN('m_dlqr', 'miss', rr, 665, '+ LREM dlq:{t}, retryCount 0,\nZADD score = now', { iss: ['DTS-20'] }),
+    ],
+    edges: [
+      fE('s', 'm_auth'), fE('m_auth', 'd_hdr'), fE('s', 'd_hdr', '', 'b', 't', { mode: 'asis' }),
+      fE('d_hdr', 'e_400h', 'no', 'l', 'r'), fE('d_hdr', 'd_found', 'yes'),
+      fE('d_found', 'e_404', 'no', 'l', 'r'), fE('d_found', 'e_200', 'yes'),
+      fE('c_ten', 'e_200', '', 'l', 'r'),
+      fE('m_list', 'm_listr'), fE('m_cancel', 'm_cancelr'), fE('m_dlq', 'm_dlqr'),
+    ],
+    scen: [
+      {
+        id: 'R1', name: 'Read a task', tag: 'resp', tagText: '200',
+        req: `GET /tasks/7c1e…
+X-Tenant-ID: default`,
+        path: [['s', 'No token needed.'], ['d_hdr', 'Header present.'], ['d_found', 'task:default:7c1e… exists.'], ['e_200', 'The stored JSON is returned.']],
+        resp: `200 OK
+{ "id": "7c1e…", "name": "send-welcome", "status": "COMPLETED",
+  "payload": { "userId": 42 }, "retryCount": 0, "executionLogs": [], … }`,
+      },
+      {
+        id: 'R2', name: 'Unknown id', tag: 'resp', tagText: '404',
+        req: `GET /tasks/does-not-exist
+X-Tenant-ID: default`,
+        path: [['s', 'The request arrives.'], ['d_hdr', 'Header present.'], ['d_found', 'No such key.'], ['e_404', 'TaskNotFoundException → 404.']],
+        resp: `404 Not Found
+{ "timestamp": "…", "status": 404, "error": "Not Found", "path": "/tasks/does-not-exist" }`,
+      },
+      {
+        id: 'R3', name: 'Missing tenant header', tag: 'resp', tagText: '400',
+        req: 'GET /tasks/7c1e…',
+        path: [['s', 'The request arrives without X-Tenant-ID.'], ['d_hdr', 'Required header missing.'], ['e_400h', 'MissingRequestHeaderException → 400.']],
+        resp: `400 Bad Request
+{ "timestamp": "…", "status": 400, "error": "Bad Request", "path": "/tasks/7c1e…" }`,
+      },
+      {
+        id: 'R4', name: 'Read another tenant\'s task', tag: 'warn', tagText: '200 — data leak',
+        req: `GET /tasks/<clientB task id>
+X-Tenant-ID: clientB          (sent by someone who is not clientB)`,
+        path: [['s', 'No token, so nothing ties the caller to a tenant.'], ['d_hdr', 'The caller simply names clientB.'], ['d_found', 'The task exists.'], ['e_200', 'clientB\'s task, payload included, goes to whoever asked.']],
+        resp: `200 OK
+{ … clientB's task and payload … }`,
+        note: 'Task ids are random UUIDs, which slows this down but is not access control (DTS-02).',
+      },
+    ],
+  };
+
+  /* ---------------- 5. Login & tokens ---------------- */
+  const al = 170, am = 520, ar = 870, arail = 1020;
+  const auth = {
+    id: 'auth', name: 'Login & tokens', W: 1060,
+    intro: 'How a token is issued, then how every request is checked by JWTAuthenticationFilter and the SecurityConfig rules.',
+    zones: [[20, 500, 'Using the token on any request']],
+    nodes: [
+      fN('s', 'start', am, 40, 'POST /auth/login\n{username, role, tenantId}'),
+      fN('m_cred', 'missdec', am, 140, '+ password\nmatches?', { iss: ['DTS-01'] }),
+      fN('m_401', 'miss', al, 140, '+ 401 Unauthorized', { iss: ['DTS-01'] }),
+      fN('m_role', 'miss', am, 240, '+ role + tenant from the user\nstore, not from the request', { iss: ['DTS-01'] }),
+      fN('p_sign', 'warn', am, 335, 'Sign a JWT: sub, role, tenantId\nHS256, expires in 1 h', { iss: ['DTS-01', 'DTS-09'] }),
+      fN('c_sign', 'fix', al, 335, 'FIX DTS-01\nno password check: anyone can\nmint an ADMIN token'),
+      fN('c_key', 'fix', ar, 335, 'FIX DTS-09\nthe signing key is hard-coded\nin JWTUtil and public in git'),
+      fN('e_tok', 'resp', am, 430, '200 OK\n{"token":"eyJhbGciOiJIUzI1NiJ9…"}', { w: 250 }),
+      fN('s2', 'start', am, 545, 'Any request\nJWTAuthenticationFilter', { iss: ['DTS-15'], info: 'The filter is built with `new` in SecurityConfig and is also a @Component, so Spring Boot registers it a second time (DTS-15).' }),
+      fN('d_bearer', 'dec', am, 645, 'Bearer token\nsent?'),
+      fN('d_sig', 'dec', am, 755, 'signature and\nexpiry valid?', { iss: ['DTS-15'] }),
+      fN('e_500', 'bad', al, 755, 'Exception escapes the filter\n→ 500 instead of 401', { iss: ['DTS-15'] }),
+      fN('c_15', 'fix', al, 850, 'FIX DTS-15\ncatch JwtException → 401;\nregister the filter once'),
+      fN('d_user', 'dec', am, 865, 'sub = loaded\nuser\'s name?', { iss: ['DTS-15'], info: 'CustomUserDetailsService returns "admin" for "admin" and an account named "user" for any other name. So only the names "admin" and "user" can ever authenticate.' }),
+      fN('p_anon', 'stuck', ar, 865, 'Not authenticated\ncarries on anonymously'),
+      fN('c_user', 'fix', ar, 960, 'FIX DTS-15\nany name except admin loads\nthe same "user" account'),
+      fN('p_auth', 'proc', am, 975, 'Authenticated as ROLE_<role claim>\nthe role comes from the token', { w: 240, iss: ['DTS-01'] }),
+      fN('m_tenant', 'miss', am, 1070, '+ Bind the tenant from the claim;\nreject another X-Tenant-ID', { w: 240, iss: ['DTS-02'] }),
+      fN('d_path', 'dec', am, 1175, '/tasks/** or\n/actuator/**?', { iss: ['DTS-02'] }),
+      fN('e_open', 'warn', al, 1175, 'Allowed with no auth\n(permitAll)', { iss: ['DTS-02'] }),
+      fN('d_authd', 'dec', am, 1285, 'authenticated?'),
+      fN('e_401', 'resp', al, 1285, '401 Unauthorized'),
+      fN('d_admin', 'dec', am, 1395, 'role allowed\nfor this path?', { info: '/admin/** and /dag/run need ROLE_ADMIN; other authenticated paths accept any role.' }),
+      fN('e_403', 'resp', al, 1395, '403 Forbidden'),
+      fN('e_ok', 'ok', am, 1500, 'Request handled\nwith the role the token claims'),
+    ],
+    edges: [
+      fE('s', 'm_cred'), fE('m_cred', 'm_401', 'no', 'l', 'r'), fE('m_cred', 'm_role', 'yes'), fE('m_role', 'p_sign'),
+      fE('s', 'p_sign', '', 'b', 't', { mode: 'asis' }),
+      fE('c_sign', 'p_sign', '', 'r', 'l'), fE('c_key', 'p_sign', '', 'l', 'r'),
+      fE('p_sign', 'e_tok'),
+      fE('s2', 'd_bearer'),
+      fE('d_bearer', 'd_path', 'no', 'r', 'r', { via: [[arail, 645], [arail, 1175]] }),
+      fE('d_bearer', 'd_sig', 'yes'),
+      fE('d_sig', 'e_500', 'no', 'l', 'r'), fE('c_15', 'e_500', '', 't', 'b'),
+      fE('d_sig', 'd_user', 'yes'),
+      fE('d_user', 'p_anon', 'no', 'r', 'l'), fE('c_user', 'p_anon', '', 't', 'b'),
+      fE('p_anon', 'd_path', '', 'r', 'r', { via: [[arail, 865], [arail, 1175]] }),
+      fE('d_user', 'p_auth', 'yes'),
+      fE('p_auth', 'm_tenant'), fE('m_tenant', 'd_path'), fE('p_auth', 'd_path', '', 'b', 't', { mode: 'asis' }),
+      fE('d_path', 'e_open', 'yes', 'l', 'r'), fE('d_path', 'd_authd', 'no'),
+      fE('d_authd', 'e_401', 'no', 'l', 'r'), fE('d_authd', 'd_admin', 'yes'),
+      fE('d_admin', 'e_403', 'no', 'l', 'r'), fE('d_admin', 'e_ok', 'yes'),
+    ],
+    scen: [
+      {
+        id: 'A1', name: 'Mint an ADMIN token, run any tenant\'s DAG', tag: 'warn', tagText: 'works — that\'s the problem',
+        req: `POST /auth/login
+{ "username": "admin", "role": "ADMIN", "tenantId": "default" }
+
+POST /dag/run
+Authorization: Bearer eyJ…
+X-Tenant-ID: clientA`,
+        path: [
+          ['s', 'There is no password field to check.'],
+          ['p_sign', 'Signed with exactly the role asked for.'],
+          ['e_tok', 'A valid ADMIN token for one hour.'],
+          ['s2', 'The token goes on POST /dag/run.', 1],
+          ['d_bearer', 'Bearer header present.'],
+          ['d_sig', 'Signed with the hard-coded key: valid.'],
+          ['d_user', 'sub "admin" matches the built-in admin account.'],
+          ['p_auth', 'ROLE_ADMIN, taken from the claim.'],
+          ['d_path', '/dag/run is not permitAll.'],
+          ['d_authd', 'Authenticated.'],
+          ['d_admin', 'ADMIN.'],
+          ['e_ok', 'A DAG pass runs for clientA — not the tenant in the token.'],
+        ],
+        resp: `200 OK  {"token":"eyJ…"}
+200 OK  "✅ DAG execution triggered for tenant: clientA"`,
+        note: 'express-cron-client does exactly this to get its token. Anyone who can reach the service can, too (DTS-01, DTS-02, DTS-09).',
+      },
+      {
+        id: 'A2', name: 'Token for "bob"', tag: 'resp', tagText: '401',
+        req: `POST /auth/login {"username":"bob","role":"ADMIN"}
+POST /dag/run   Authorization: Bearer <bob's token>`,
+        path: [
+          ['s', 'Login for "bob".'], ['p_sign', 'Signed.'], ['e_tok', 'Token issued.'],
+          ['s2', 'Used on /dag/run.', 1], ['d_bearer', 'Present.'], ['d_sig', 'Valid.'],
+          ['d_user', '"bob" loads the account "user"; the names differ.'],
+          ['p_anon', 'The filter just carries on without a user.'],
+          ['d_path', '/dag/run needs authentication.'],
+          ['d_authd', 'No.'], ['e_401', 'Unauthorized.'],
+        ],
+        resp: '401 Unauthorized',
+        note: 'The login endpoint happily issued a token that can never work.',
+      },
+      {
+        id: 'A3', name: 'USER token on an ADMIN path', tag: 'resp', tagText: '403',
+        req: `POST /auth/login {"username":"user","role":"USER"}
+POST /dag/run   Authorization: Bearer <token>`,
+        path: [
+          ['s', 'Login for "user".'], ['p_sign', 'Signed with role USER.'], ['e_tok', 'Token issued.'],
+          ['s2', 'Used on /dag/run.', 1], ['d_bearer', 'Present.'], ['d_sig', 'Valid.'], ['d_user', '"user" matches.'],
+          ['p_auth', 'ROLE_USER.'], ['d_path', 'Not permitAll.'], ['d_authd', 'Yes.'], ['d_admin', 'Needs ADMIN.'], ['e_403', 'Forbidden.'],
+        ],
+        resp: '403 Forbidden',
+      },
+      {
+        id: 'A4', name: 'No token on /tasks', tag: 'warn', tagText: 'allowed',
+        req: `POST /tasks          (no Authorization header)
+{ "name": "anything", "payload": {}, "tenantId": "clientB" }`,
+        path: [
+          ['s2', 'A request with no token.'],
+          ['d_bearer', 'No Bearer header, so the filter does nothing.'],
+          ['d_path', '/tasks/** is permitAll ("TEMPORARY for testing").'],
+          ['e_open', 'The task is created for clientB.'],
+        ],
+        resp: '201 Created  { … }',
+        note: 'Every task endpoint is open, and the tenant is whatever the caller says (DTS-02).',
+      },
+      {
+        id: 'A5', name: 'Expired token', tag: 'bad', tagText: '500',
+        req: `POST /dag/run
+Authorization: Bearer <token issued 2 hours ago>`,
+        path: [
+          ['s2', 'A token past its 1 h expiry.'], ['d_bearer', 'Present.'],
+          ['d_sig', 'extractUsername throws ExpiredJwtException; nothing catches it.'],
+          ['e_500', 'The client sees a server error instead of 401.'],
+        ],
+        resp: '500 Internal Server Error',
+        note: 'Clients can\'t tell "log in again" from "the server is broken" (DTS-15).',
+      },
+      {
+        id: 'AT1', name: 'How login should work', tag: 'ok', tagText: 'target', view: 'complete',
+        req: `POST /auth/login
+{ "username": "ops@clienta", "password": "••••••" }
+
+POST /dag/run
+Authorization: Bearer eyJ…
+X-Tenant-ID: clientA`,
+        path: [
+          ['s', 'Credentials, not a role.'],
+          ['m_cred', 'BCrypt check against the user store.'],
+          ['m_role', 'Role ADMIN and tenant clientA come from the store.'],
+          ['p_sign', 'Signed with a key from the environment, rotated.'],
+          ['e_tok', 'Token issued.'],
+          ['s2', 'Used on /dag/run.', 1],
+          ['d_bearer', 'Present.'], ['d_sig', 'Valid (a bad one would get a clean 401).'], ['d_user', 'Matches the real user.'],
+          ['p_auth', 'ROLE_ADMIN.'],
+          ['m_tenant', 'X-Tenant-ID must be clientA, the tenant in the token.'],
+          ['d_path', 'Not permitAll — and neither is /tasks/** any more.'],
+          ['d_authd', 'Yes.'], ['d_admin', 'ADMIN.'], ['e_ok', 'Runs for clientA only.'],
+        ],
+        resp: `200 OK  {"token":"eyJ…"}
+200 OK  "DAG execution triggered for tenant: clientA"`,
+        note: 'Fixes on this path: DTS-01, DTS-09, DTS-15, DTS-02.',
+      },
+    ],
+  };
+
+  /* ---------------- 6. Task status ---------------- */
+  const states = {
+    id: 'states', name: 'Task status', W: 1060,
+    intro: 'Every status a task can have and what moves it from one to the next. Purple ones don\'t exist yet. The table lists who sets each status and whether it is ever saved.',
+    nodes: [
+      fN('st_w', 'miss', 170, 70, '+ WAITING\nparents not finished', { iss: ['DTS-04'] }),
+      fN('st_b', 'miss', 170, 200, '+ BLOCKED\na parent ended in DLQ', { iss: ['DTS-04'] }),
+      fN('st_p', 'state', 520, 70, 'PENDING\nsaved at submit'),
+      fN('st_x', 'miss', 870, 70, '+ CANCELLED\nDELETE /tasks/{id}', { iss: ['DTS-20'] }),
+      fN('st_r', 'state', 520, 200, 'RUNNING\nin memory only, never saved', { info: 'TaskExecutor sets RUNNING on the object but nothing saves it, so GET /tasks/{id} never shows a running task.' }),
+      fN('st_c', 'ok', 220, 330, 'COMPLETED'),
+      fN('st_f', 'bad', 820, 330, 'FAILED\nset, then replaced at once', { info: 'TaskExecutor sets FAILED and rethrows; RetryHandler immediately changes it to RETRYING or DLQ. Only the DAG runner leaves FAILED behind (on an exception).' }),
+      fN('st_d', 'bad', 520, 470, 'DLQ\nin dlq:{tenant}, no way out', { iss: ['DTS-20'] }),
+      fN('st_rt', 'state', 820, 470, 'RETRYING\nwaiting in the ZSET for 2^n s', { iss: ['DTS-03'] }),
+      fN('st_lost', 'stuck', 820, 600, 'RETRYING forever\nthe retry was dropped', { iss: ['DTS-03'] }),
+      fN('st_s', 'stuck', 220, 600, 'SKIPPED\nin the enum, never set', { iss: ['DTS-25'] }),
+    ],
+    edges: [
+      fE('st_w', 'st_p', 'all parents COMPLETED', 'r', 'l', { lp: [345, 62], la: 'middle' }),
+      fE('st_w', 'st_b', 'a parent hit DLQ'),
+      fE('st_p', 'st_x', 'cancel', 'r', 'l', { lp: [695, 62], la: 'middle' }),
+      fE('st_p', 'st_r', 'poller / HTTP thread picks it up'),
+      fE('st_r', 'st_c', 'work succeeded'),
+      fE('st_r', 'st_f', 'threw', 'b', 't', { lp: [800, 258], la: 'start' }),
+      fE('st_f', 'st_rt', 'retryCount < maxRetries'),
+      fE('st_f', 'st_d', 'retries used up', 'l', 't'),
+      fE('st_rt', 'st_r', 'polled again', 'r', 'r', { via: [[1000, 470], [1000, 200]], lp: [1008, 330], la: 'start' }),
+      fE('st_rt', 'st_lost', 'lock still held (DTS-03)'),
+      fE('st_d', 'st_p', '+ replay', 'l', 'l', { mode: 'tgt', via: [[380, 470], [380, 70]], lp: [372, 300], la: 'end' }),
+    ],
+    scen: [],
+    table: {
+      head: ['Status', 'Set by', 'Saved?'],
+      rows: [
+        ['PENDING', 'createTask', 'yes'],
+        ['RUNNING', 'TaskExecutor', 'no — never visible'],
+        ['COMPLETED', 'TaskExecutor; TaskRunner (DAG)', 'yes'],
+        ['FAILED', 'TaskExecutor (replaced at once); TaskRunner on error', 'only from the DAG'],
+        ['RETRYING', 'RetryHandler; TaskRunner while it runs', 'yes — can stick (DTS-03)'],
+        ['DLQ', 'RetryHandler (+ LPUSH dlq); TaskRunner (no LPUSH)', 'yes (DTS-06)'],
+        ['SKIPPED', 'nothing', '— dead value (DTS-25)'],
+        ['+ WAITING / BLOCKED', 'missing (DTS-04)', ''],
+        ['+ CANCELLED', 'missing (DTS-20)', ''],
+      ],
+    },
+  };
+
+  /* ---------------- 7. Shutdown ---------------- */
+  const hl = 170, hm = 500, hr = 830;
+  const shutdown = {
+    id: 'shutdown', name: 'Shutdown', W: 1010,
+    intro: 'What GracefulShutdownHandler does when the Spring context closes, for example during a rolling deploy with two instances.',
+    nodes: [
+      fN('s', 'start', hm, 40, 'Shutdown signal\nContextClosedEvent (instance A)'),
+      fN('m_stop', 'miss', hm, 130, '+ Stop the poller first\nno new claims after this', { iss: ['DTS-07'] }),
+      fN('p_pool', 'proc', hm, 225, 'threadPoolTaskExecutor.shutdown()\nthe pool is idle: nothing uses it', { w: 250, iss: ['DTS-17'] }),
+      fN('m_await', 'miss', hm, 320, '+ Wait for running tasks\nre-queue any that don\'t finish', { iss: ['DTS-07', 'DTS-17'] }),
+      fN('p_keys', 'warn', hm, 420, 'KEYS lock:* → DELETE every key\nincluding instance B\'s locks', { w: 240, iss: ['DTS-07', 'DTS-13'] }),
+      fN('c_keys', 'fix', hl, 420, 'FIX DTS-07\ndelete only locks this instance\nowns (compare-and-delete)'),
+      fN('e_b', 'stuck', hr + 30, 420, 'B\'s locked work is unprotected\nanother call can start it again', { w: 240 }),
+      fN('e_exit', 'proc', hm, 520, 'JVM exits\nwork on the HTTP or poller thread\nis cut off mid-run', { w: 240, iss: ['DTS-17'] }),
+    ],
+    edges: [
+      fE('s', 'm_stop'), fE('m_stop', 'p_pool'), fE('s', 'p_pool', '', 'b', 't', { mode: 'asis' }),
+      fE('p_pool', 'm_await'), fE('m_await', 'p_keys'), fE('p_pool', 'p_keys', '', 'b', 't', { mode: 'asis' }),
+      fE('c_keys', 'p_keys', '', 'r', 'l'),
+      fE('p_keys', 'e_b', 'if B is mid-task', 'r', 'l', { lp: [680, 412], la: 'middle' }),
+      fE('p_keys', 'e_exit'),
+    ],
+    scen: [
+      {
+        id: 'S1', name: 'Rolling restart with two instances', tag: 'warn', tagText: 'deletes B\'s locks',
+        req: `Instances A and B share one Redis.
+B is running a DAG task (lock:task:9d2c… held for 60 s).
+A is restarted by a deploy.`,
+        path: [
+          ['s', 'A receives ContextClosedEvent.'],
+          ['p_pool', 'shutdown() on a pool nobody uses; the poller and HTTP threads are not stopped here.'],
+          ['p_keys', 'KEYS lock:* returns every lock in Redis, including lock:task:9d2c… held by B. All are deleted.'],
+          ['e_b', 'A second /dag/run (on B or the new A) can lock 9d2c… and start it while B is still running it.'],
+          ['e_exit', 'A exits. Anything A was running on its HTTP or poller thread just stops, with no re-queue.', 1],
+        ],
+        resp: '(no HTTP response — process shutdown)',
+        redis: `lock:*                 all deleted, including B's
+task:default:<A's in-flight task>   left in RUNNING-ish state (PENDING or RETRYING)`,
+        note: 'Combined with DTS-03 this cuts both ways: it also clears the leaked poller locks, which hides that bug during restarts (DTS-07).',
+      },
+      {
+        id: 'ST1', name: 'How shutdown should work', tag: 'ok', tagText: 'target', view: 'complete',
+        req: 'Instance A is restarted by a deploy; B keeps running.',
+        path: [
+          ['s', 'A receives ContextClosedEvent.'],
+          ['m_stop', 'The poller stops claiming new tasks.'],
+          ['p_pool', 'The worker pool (now actually used) stops taking work…'],
+          ['m_await', '…and is given time to finish; unfinished tasks go back in the ZSET.'],
+          ['p_keys', 'Only locks whose value is A\'s owner id are deleted.'],
+          ['e_exit', 'A exits with nothing lost and B untouched.'],
+        ],
+        resp: '(no HTTP response — process shutdown)',
+        note: 'Fixes on this path: DTS-07, DTS-17, DTS-13.',
+      },
+    ],
+  };
+
+  return [life, deps, dag, read, auth, states, shutdown];
+})();
+
+/* ---------- flow engine ---------- */
+const fchart = Object.fromEntries(charts.map(c => [c.id, c]));
+charts.forEach(c => {
+  c.nmap = Object.fromEntries(c.nodes.map(n => [n.id, n]));
+  c.edges = c.edges.filter(e => {
+    const A = c.nmap[e.f], B = c.nmap[e.t];
+    if (!A || !B) { console.warn('[flows] edge with unknown node', c.id, e.f, e.t); return false; }
+    if (A.k === 'fix') { e.dot = true; e.mode = 'tgt'; } else if (!e.mode && (A.m || B.m)) e.mode = 'tgt';
+    e.key = e.f + '>' + e.t;
+    return true;
+  });
+  c.emap = {};
+  c.edges.forEach(e => { if (c.emap[e.key]) console.warn('[flows] duplicate edge', c.id, e.key); c.emap[e.key] = e; });
+  c.scen.forEach(s => s.path.forEach((p, i) => {
+    if (!c.nmap[p[0]]) console.warn('[flows] unknown node in example', c.id, s.id, p[0]);
+    else if (i && !p[2] && !c.emap[s.path[i - 1][0] + '>' + p[0]]) console.warn('[flows] no edge for example step', c.id, s.id, s.path[i - 1][0] + '>' + p[0]);
+  }));
+});
+const fstate = { chart: 'life', mode: 'complete', scen: null, step: 0, sel: null };
+const fsvg = $('#fsvg');
+const isDec = n => n.k === 'dec' || n.k === 'missdec';
+const linkify = s => esc(s).replace(/DTS-\d+/g, m => issueById[m] ? issueLink(m) : m);
+const FKIND = { start: 'Entry point', proc: 'Step', dec: 'Decision', ok: 'Success', bad: 'Error / DLQ', resp: 'HTTP response', warn: 'Step with a known problem', stuck: 'Stuck / lost', state: 'Status', miss: 'Missing step', missdec: 'Missing decision', missstart: 'Missing entry point', fix: 'Fix for a broken step' };
+
+function fAnchor(n, s) {
+  return s === 't' ? [n.x, n.y - n.h / 2] : s === 'b' ? [n.x, n.y + n.h / 2] : s === 'l' ? [n.x - n.w / 2, n.y] : [n.x + n.w / 2, n.y];
+}
+function fRoute(e, A, B) {
+  const p0 = fAnchor(A, e.a), p1 = fAnchor(B, e.b);
+  if (e.via) return [p0, ...e.via, p1];
+  const va = 'tb'.includes(e.a), vb = 'tb'.includes(e.b);
+  if (va && vb) {
+    if (Math.abs(p0[0] - p1[0]) < 1) return [p0, p1];
+    const my = (p0[1] + p1[1]) / 2; return [p0, [p0[0], my], [p1[0], my], p1];
+  }
+  if (!va && vb) return [p0, [p1[0], p0[1]], p1];
+  if (va && !vb) return [p0, [p0[0], p1[1]], p1];
+  if (Math.abs(p0[1] - p1[1]) < 1) return [p0, p1];
+  const mx = (p0[0] + p1[0]) / 2; return [p0, [mx, p0[1]], [mx, p1[1]], p1];
+}
+function fLabel(e, pts) {
+  if (e.lp) return [e.lp[0], e.lp[1], e.la || 'middle'];
+  const [x, y] = pts[0];
+  if (e.a === 'b') return [x + 6, y + 15, 'start'];
+  if (e.a === 't') return [x + 6, y - 7, 'start'];
+  if (e.a === 'l') return [x - 6, y - 6, 'end'];
+  return [x + 6, y - 6, 'start'];
+}
+
+function renderFlows() {
+  const bar = $('#fcbar');
+  bar.innerHTML = '<span class="label">Chart:</span>' +
+    charts.map(c => `<button class="btn" data-fc="${c.id}" aria-pressed="${c.id === fstate.chart}">${esc(c.name)}</button>`).join('') +
+    `<span class="label" style="margin-left:14px">View:</span>
+     <button class="btn" data-fm="built" aria-pressed="${fstate.mode === 'built'}" title="Only what the code does today">As built</button>
+     <button class="btn" data-fm="complete" aria-pressed="${fstate.mode === 'complete'}" title="Adds the missing steps and fixes">Complete (+ missing steps)</button>
+     <span class="mode-note" id="fmodeNote"></span>`;
+  $$('[data-fc]', bar).forEach(b => b.addEventListener('click', () => {
+    Object.assign(fstate, { chart: b.dataset.fc, scen: null, step: 0, sel: null });
+    renderFlows();
+  }));
+  $$('[data-fm]', bar).forEach(b => b.addEventListener('click', () => setFMode(b.dataset.fm)));
+  drawChart(); renderFSide();
+}
+function setFMode(mode) {
+  fstate.mode = mode;
+  $$('[data-fm]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fm === mode)));
+  drawChart(); renderFSide();
+}
+function drawChart() {
+  const c = fchart[fstate.chart], complete = fstate.mode === 'complete';
+  const shown = n => complete || !n.m;
+  fsvg.innerHTML = '';
+  fsvg.setAttribute('class', fstate.mode);
+  let maxY = 0;
+  c.nodes.filter(shown).forEach(n => { maxY = Math.max(maxY, n.y + n.h / 2); });
+  c.edges.forEach(e => {
+    if ((e.mode === 'tgt' && !complete) || (e.mode === 'asis' && complete)) return;
+    (e.via || []).forEach(p => { maxY = Math.max(maxY, p[1]); });
+  });
+  fsvg.setAttribute('viewBox', `0 0 ${c.W} ${Math.ceil(maxY + 26)}`);
+  fsvg.style.minWidth = Math.round(c.W * 0.8) + 'px';
+  fsvg.setAttribute('aria-label', `${c.name} flowchart, ${complete ? 'complete view' : 'as built'}`);
+  const defs = svgEl('defs', {}, fsvg);
+  [['farrow', 'var(--edge)'], ['farrowOn', 'var(--edge-on)'], ['farrowM', 'var(--stub-s)']].forEach(([id, col]) => {
+    const m = svgEl('marker', { id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, defs);
+    svgEl('path', { d: 'M0,0 L10,5 L0,10 z', fill: col }, m);
+  });
+  (c.zones || []).forEach(([x, y, t]) => { svgEl('text', { x, y, class: 'zone' }, fsvg).textContent = t; });
+  const gE = svgEl('g', {}, fsvg), gN = svgEl('g', {}, fsvg);
+  svgEl('g', { id: 'fbadges' }, fsvg);
+  c.edges.forEach(e => {
+    const pts = fRoute(e, c.nmap[e.f], c.nmap[e.t]);
+    const g = svgEl('g', { class: ['fe', e.mode || '', e.dot ? 'dot' : ''].join(' ').trim(), 'data-k': e.key }, gE);
+    const p = svgEl('path', { d: pts.map((q, i) => (i ? 'L' : 'M') + q[0] + ' ' + q[1]).join(' ') }, g);
+    if (!e.dot) p.setAttribute('marker-end', `url(#${e.mode === 'tgt' ? 'farrowM' : 'farrow'})`);
+    if (e.l) { const [x, y, an] = fLabel(e, pts); svgEl('text', { x, y, 'text-anchor': an }, g).textContent = e.l; }
+  });
+  c.nodes.forEach(n => {
+    const g = svgEl('g', { class: `n ${n.k}${n.m ? ' m' : ''}${fstate.sel === n.id ? ' sel' : ''}`, 'data-id': n.id, tabindex: 0, role: 'button', 'aria-label': n.lines.join(' — ') }, gN);
+    if (isDec(n)) svgEl('polygon', { class: 'sh', points: `${n.x},${n.y - n.h / 2} ${n.x + n.w / 2},${n.y} ${n.x},${n.y + n.h / 2} ${n.x - n.w / 2},${n.y}` }, g);
+    else svgEl('rect', { class: 'sh', x: n.x - n.w / 2, y: n.y - n.h / 2, width: n.w, height: n.h, rx: (n.k === 'start' || n.k === 'missstart') ? n.h / 2 : 7 }, g);
+    const y0 = n.y - (n.lines.length - 1) * 14.5 / 2 + 4;
+    n.lines.forEach((ln, i) => { svgEl('text', { x: n.x, y: y0 + i * 14.5, 'text-anchor': 'middle', class: i === 0 ? 'b' : '' }, g).textContent = ln; });
+    if (n.iss.length && !n.m) {
+      const ib = svgEl('g', { class: 'ib' }, g);
+      const cx = isDec(n) ? n.x + 24 : n.x + n.w / 2 - 2, cy = isDec(n) ? n.y - n.h / 2 + 14 : n.y - n.h / 2 + 2;
+      svgEl('circle', { cx, cy, r: 7 }, ib);
+      svgEl('text', { x: cx, y: cy + 3.5, 'text-anchor': 'middle' }, ib).textContent = '!';
+    }
+    svgEl('title', {}, g).textContent = n.lines.join(' ') + (n.iss.length ? ' — ' + n.iss.join(', ') : '');
+    g.addEventListener('click', () => selectFNode(n.id));
+    g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); selectFNode(n.id); } });
+  });
+  const nm = c.nodes.filter(n => n.m && n.k !== 'fix').length, nf = c.nodes.filter(n => n.k === 'fix').length;
+  const note = $('#fmodeNote');
+  if (note) note.textContent = complete ? `${nm} missing step${nm === 1 ? '' : 's'} and ${nf} fix${nf === 1 ? '' : 'es'} shown` : 'only what the code does today';
+  applyWalk();
+}
+function applyWalk() {
+  const c = fchart[fstate.chart];
+  const s = fstate.scen && c.scen.find(x => x.id === fstate.scen);
+  fsvg.classList.toggle('walking', !!s);
+  $$('.n, .fe', fsvg).forEach(g => g.classList.remove('on', 'now', 'force'));
+  $$('.fe', fsvg).forEach(g => { const p = $('path', g); if (p.hasAttribute('marker-end')) p.setAttribute('marker-end', `url(#${g.classList.contains('tgt') ? 'farrowM' : 'farrow'})`); });
+  const gB = $('#fbadges'); gB.innerHTML = '';
+  if (!s) return;
+  const placed = {};
+  s.path.slice(0, fstate.step + 1).forEach(([id, , jump], i, arr) => {
+    const now = i === fstate.step;
+    const g = fsvg.querySelector(`.n[data-id="${id}"]`);
+    if (g) { g.classList.add('on'); if (now) g.classList.add('now'); }
+    if (i && !jump) {
+      const eg = fsvg.querySelector(`.fe[data-k="${arr[i - 1][0]}>${id}"]`);
+      if (eg) {
+        eg.classList.add('on', 'force'); if (now) eg.classList.add('now');
+        const p = $('path', eg); if (p.hasAttribute('marker-end') && !eg.classList.contains('tgt')) p.setAttribute('marker-end', 'url(#farrowOn)');
+      }
+    }
+    const n = c.nmap[id], off = (placed[id] = (placed[id] || 0) + 1) - 1;
+    const cx = (isDec(n) ? n.x - n.w / 4 - 6 : n.x - n.w / 2 + 2) + off * 19, cy = isDec(n) ? n.y - n.h / 4 - 6 : n.y - n.h / 2 + 2;
+    const b = svgEl('g', { class: 'fb' }, gB);
+    svgEl('circle', { cx, cy, r: 9 }, b);
+    svgEl('text', { x: cx, y: cy + 3.5, 'text-anchor': 'middle' }, b).textContent = i + 1;
+  });
+}
+function selectFNode(id) {
+  fstate.sel = fstate.sel === id ? null : id;
+  $$('.n', fsvg).forEach(g => g.classList.toggle('sel', g.dataset.id === fstate.sel));
+  renderFSide();
+  if (fstate.sel) $('#fside').scrollTop = 0;
+}
+function startScen(id) {
+  const s = fchart[fstate.chart].scen.find(x => x.id === id);
+  Object.assign(fstate, { scen: id, step: s.path.length - 1, sel: null, mode: s.view || 'built' });
+  $$('[data-fm]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fm === fstate.mode)));
+  drawChart(); renderFSide();
+}
+function goFStep(i) {
+  const s = fchart[fstate.chart].scen.find(x => x.id === fstate.scen);
+  fstate.step = Math.max(0, Math.min(s.path.length - 1, i));
+  applyWalk(); renderFSide();
+}
+function fNodeCard(c, n) {
+  const through = c.scen.filter(s => s.path.some(p => p[0] === n.id));
+  return `<div class="fnode">
+    <div class="muted" style="font-size:11.5px;text-transform:uppercase;letter-spacing:.05em">${FKIND[n.k]}</div>
+    <h3 style="margin:2px 0 2px">${esc(n.k === 'fix' ? n.lines.slice(1).join(' ') : n.lines[0])}</h3>
+    ${n.k !== 'fix' && n.lines.length > 1 ? `<div class="muted" style="font-size:13px">${esc(n.lines.slice(1).join(' '))}</div>` : ''}
+    ${n.info ? `<p style="margin:8px 0 0;font-size:13px">${linkify(n.info)}</p>` : ''}
+    ${n.iss.length ? `<ul style="margin-top:8px">${n.iss.map(id => `<li>${sevPill(issueById[id].sev)} ${issueLink(id)} ${esc(issueById[id].title)}</li>`).join('')}</ul>` : ''}
+    ${through.length ? `<div class="muted" style="margin-top:8px;font-size:12.5px">Examples through here:</div><div>${through.map(s => `<button class="btn" data-sc="${s.id}" style="margin:3px 4px 0 0;font-size:12px;padding:3px 9px">${esc(s.name)}</button>`).join('')}</div>` : ''}
+    <button class="btn" data-fclose style="margin-top:10px;font-size:12px;padding:3px 9px">Close</button>
+  </div>`;
+}
+function renderFSide() {
+  const c = fchart[fstate.chart], side = $('#fside');
+  const sel = fstate.sel && c.nmap[fstate.sel];
+  let html = sel ? fNodeCard(c, sel) : '';
+  const s = fstate.scen && c.scen.find(x => x.id === fstate.scen);
+  if (s) {
+    const viewNote = s.view === 'complete'
+      ? 'Shown in the Complete view: the target behaviour, through the missing steps.'
+      : (fstate.mode === 'built' ? 'Shown as built — what the code does today. Switch to Complete to see the missing steps around this path.' : 'What the code does today, drawn over the Complete view.');
+    html += `<button class="btn" id="fexit" style="font-size:12px;padding:3px 10px">← All examples</button>
+      <h3 style="margin-top:10px">${esc(s.name)}</h3>
+      <span class="tagk ${s.tag}">${esc(s.tagText)}</span>
+      <p class="muted" style="font-size:12.5px;margin:8px 0 0">${viewNote}</p>
+      <dl><dt>Request</dt><dd><pre class="code">${esc(s.req)}</pre></dd></dl>
+      <div class="toolbar" style="margin:14px 0 0">
+        <button class="btn" id="fprev"${fstate.step === 0 ? ' disabled' : ''}>← Prev</button>
+        <button class="btn" id="fnext"${fstate.step === s.path.length - 1 ? ' disabled' : ''}>Next →</button>
+        <button class="btn" id="ffirst">From the start</button>
+        <span class="muted" style="font-size:12.5px">Step ${fstate.step + 1} of ${s.path.length}</span>
+      </div>
+      <ol class="fsteps">${s.path.map((p, i) => `<li data-i="${i}" class="${i === fstate.step ? 'cur' : i > fstate.step ? 'fut' : ''}"><b>${esc(c.nmap[p[0]].lines[0])}</b><br>${linkify(p[1])}</li>`).join('')}</ol>
+      <dl><dt>Response</dt><dd><pre class="code">${esc(s.resp)}</pre></dd>
+      ${s.redis ? `<dt>Redis afterwards</dt><dd><pre class="code">${esc(s.redis)}</pre></dd>` : ''}
+      ${s.note ? `<dt>Why it matters</dt><dd style="font-size:13px">${linkify(s.note)}</dd>` : ''}</dl>`;
+  } else {
+    const today = c.scen.filter(x => x.view !== 'complete'), target = c.scen.filter(x => x.view === 'complete');
+    const btn = x => `<button class="btn" data-sc="${x.id}"><span>${esc(x.name)}</span><span class="tagk ${x.tag}">${esc(x.tagText)}</span></button>`;
+    const miss = c.nodes.filter(n => n.m && n.k !== 'fix'), fixes = c.nodes.filter(n => n.k === 'fix');
+    html += `<h3>${esc(c.name)}</h3><p class="muted" style="font-size:13px;margin:4px 0 0">${linkify(c.intro)}</p>`;
+    if (c.table) html += `<table class="kv fc-table"><thead><tr>${c.table.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${c.table.rows.map(r => `<tr>${r.map((v, i) => `<td>${i ? linkify(v) : `<b>${esc(v)}</b>`}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    if (today.length) html += `<dl><dt>Examples — what happens today</dt></dl><div class="scen-list">${today.map(btn).join('')}</div>`;
+    if (target.length) html += `<dl><dt>Example — how it should work</dt></dl><div class="scen-list">${target.map(btn).join('')}</div>`;
+    if (miss.length || fixes.length) html += `<dl><dt>Missing here (${miss.length}) · fixes (${fixes.length})</dt><dd><ul>
+      ${miss.map(n => `<li><a href="#" data-fn="${n.id}">${esc(n.lines[0])}</a> ${n.iss.map(issueLink).join(' ')}</li>`).join('')}
+      ${fixes.map(n => `<li><a href="#" data-fn="${n.id}">Fix: ${esc(n.lines.slice(1).join(' '))}</a> ${n.iss.map(issueLink).join(' ')}</li>`).join('')}
+    </ul></dd></dl>`;
+    html += `<p class="muted" style="font-size:12px;margin-top:14px">Click any box for details. A red <b>!</b> marks a step with a known issue.</p>`;
+  }
+  side.innerHTML = html;
+  $$('[data-sc]', side).forEach(b => b.addEventListener('click', () => startScen(b.dataset.sc)));
+  $$('[data-fn]', side).forEach(a => a.addEventListener('click', ev => {
+    ev.preventDefault();
+    if (fstate.mode !== 'complete') setFMode('complete');
+    selectFNode(a.dataset.fn);
+    const g = fsvg.querySelector(`.n[data-id="${a.dataset.fn}"]`); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }));
+  const on = (sel2, fn) => { const el = $(sel2, side); if (el) el.addEventListener('click', fn); };
+  on('[data-fclose]', () => selectFNode(fstate.sel));
+  on('#fexit', () => { fstate.scen = null; applyWalk(); renderFSide(); });
+  on('#fprev', () => goFStep(fstate.step - 1));
+  on('#fnext', () => goFStep(fstate.step + 1));
+  on('#ffirst', () => goFStep(0));
+  $$('.fsteps li', side).forEach(li => li.addEventListener('click', ev => { if (!ev.target.closest('.issue-link')) goFStep(+li.dataset.i); }));
+}
+
+/* =====================================================================
    BOOT
    ===================================================================== */
 renderStats(); drawDiagram(); renderFlowBar(); renderSide(); renderTables();
-renderSevSummary(); renderIssueFilters(); renderIssues(); renderUseCases(); renderAI();
+renderSevSummary(); renderIssueFilters(); renderIssues(); renderUseCases(); renderAI(); renderFlows();
 const initial = (location.hash || '#arch').slice(1);
-if (['arch', 'issues', 'usecases', 'ai'].includes(initial)) showTab(initial);
+if (['arch', 'flows', 'issues', 'usecases', 'ai'].includes(initial)) showTab(initial);
 </script>
 </body>
 </html>
