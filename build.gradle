@@ -1,3 +1,4 @@
+// TODO(DTS-25): leftover root build (Javalin) with no sources — remove it or turn it into a real multi-module build
 plugins {
     id 'java'
     id 'jacoco'

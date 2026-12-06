@@ -33,6 +33,7 @@ public class GracefulShutdownHandler {
 
             // 2. Release all Redis locks (optional: filter using known keys)
             log.info("🔓 Releasing Redis locks...");
+            // TODO(DTS-07): release only locks owned by this instance (compare-and-delete); this deletes other instances' locks
             Set<String> lockedKeys = redisTemplate.keys(LOCK_KEY_PREFIX + "*");
             if (lockedKeys != null) {
                 for (String lockKey : lockedKeys) {

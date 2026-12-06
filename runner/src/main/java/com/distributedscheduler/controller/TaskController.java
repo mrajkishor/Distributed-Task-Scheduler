@@ -18,6 +18,7 @@ import java.util.Map;
 import java.util.UUID;
 
 
+// TODO(DTS-20): add GET /tasks?status=&page= and DELETE /tasks/{id} (cancel), plus a DLQ controller (GET /dlq, POST /dlq/{id}/replay)
 @RestController
 @RequestMapping("/tasks")
 public class TaskController {
@@ -28,6 +29,7 @@ public class TaskController {
         this.taskService = taskService;
     }
 
+    // TODO(DTS-02): resolve the tenant from the authenticated JWT and reject a mismatching X-Tenant-ID header
     @GetMapping("/{id}")
     public ResponseEntity<Task> getTaskById(
             @PathVariable String id,

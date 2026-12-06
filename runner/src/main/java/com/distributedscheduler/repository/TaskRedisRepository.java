@@ -85,6 +85,7 @@ public class TaskRedisRepository {
 
     public List<Task> findAllByTenantId(String tenantId) {
         String pattern = "task:" + tenantId + ":*";  // matches all task keys for this tenant
+        // TODO(DTS-13): KEYS blocks Redis — keep a tenant index set (SMEMBERS/SSCAN) instead
         Set<String> keys = redisTemplate.keys(pattern);
         List<Task> result = new ArrayList<>();
 
@@ -134,6 +135,7 @@ public class TaskRedisRepository {
     }
 
     public Map<String, List<String>> getAllDependenciesMap(String tenantId) {
+        // TODO(DTS-13): KEYS blocks Redis — keep a tenant dependency index set instead
         Set<String> keys = redisTemplate.keys("task:deps:" + tenantId + ":*");
         Map<String, List<String>> map = new HashMap<>();
 

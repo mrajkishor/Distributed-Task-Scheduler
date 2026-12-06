@@ -27,6 +27,7 @@ public class DelayQueuePoller {
 
     private final RedisDelayQueueService delayQueueService;
     // Example tenant list; in production, dynamically fetch this from DB or config
+    // TODO(DTS-11): load tenants from a Redis registry (SADD scheduler:tenants on create) instead of this hard-coded list
     private final List<String> tenants = List.of("default", "clientA", "clientB");
     public DelayQueuePoller(RedisDelayQueueService delayQueueService,
                             TaskRedisRepository taskRepo,
@@ -49,6 +50,7 @@ public class DelayQueuePoller {
 
             for (String taskId : readyTaskIds) {
                 logger.info("Task ready to run: {} (tenant: {})", taskId, tenantId);
+                // TODO(DTS-03): claim atomically (Lua ZRANGEBYSCORE + ZREM) and only once the lock is held; never drop a task on lock contention
                 delayQueueService.removeTask(taskId, tenantId);
 
                 Task task = taskRepo.findById(tenantId, taskId);
@@ -76,11 +78,13 @@ public class DelayQueuePoller {
 //                    logger.error(" Task {} failed: {}", taskId, e.getMessage());
 //                    retryHandler.handleRetry(task, tenantId);
 //                }
+                // TODO(DTS-03): this lock is never released — release it in finally (owner-checked compare-and-delete); re-enqueue instead of skipping when busy
                 if (!lockService.acquireLock(taskId, 30000)) {
                     logger.info("⏳ Skipping task {}: already locked", taskId);
                     continue;
                 }
                 try {
+                    // TODO(DTS-17): submit to the worker pool (threadPoolTaskExecutor) instead of running on the single scheduler thread
                     retryHandler.handle(task); // 🔄 Internally calls taskExecutor.processTask(task)
                 } catch (Exception e) {
                     logger.error(" Unexpected error while processing task {}: {}", taskId, e.getMessage());

@@ -21,6 +21,7 @@ async function createTask(name, orderId, priority = 1) {
         name,
         payload: { orderId },
         priority,
+        // TODO(DTS-04): these tasks run immediately, before addDependency() is called — send dependsOn at creation once the API supports it
         delaySeconds: 0,
         maxRetries: 2,
         tenantId: "testTenant",

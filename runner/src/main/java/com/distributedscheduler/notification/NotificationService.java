@@ -13,6 +13,7 @@ import java.util.Map;
 public class NotificationService {
 
     private static final Logger logger = LoggerFactory.getLogger(NotificationService.class);
+    // TODO(DTS-23): no timeouts, retries or HMAC signature — build via RestTemplateBuilder and deliver asynchronously
     private final RestTemplate restTemplate = new RestTemplate();
 
     /**
@@ -55,6 +56,7 @@ public class NotificationService {
         }
 
         // 🔜 Future: Implement using JavaMailSender, SMTP or SendGrid API
+        // TODO(DTS-23): implement email delivery (SMTP or a provider adapter)
         logger.info("📧 Email notification to {} not yet implemented.", task.getNotificationEmail());
     }
 

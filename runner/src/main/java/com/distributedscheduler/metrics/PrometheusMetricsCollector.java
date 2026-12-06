@@ -40,6 +40,7 @@ public class PrometheusMetricsCollector {
         this.taskFailureCounter = meterRegistry.counter("task_failure_count");
         this.taskRetryCounter = meterRegistry.counter("task_retry_count");
 
+        // TODO(DTS-14): counts every task:* key (via KEYS, see DTS-13) on each scrape — report Σ ZCARD delayed_tasks:{tenant} instead
         Gauge.builder("task_queue_size", this,
                 collector -> redisTemplate.keys("task:*") != null ? redisTemplate.keys("task:*").size() : 0)
                 .register(meterRegistry);

@@ -31,6 +31,7 @@ public class DagExecutorService {
 
         Map<String, List<String>> dependencyMap = taskRepository.getAllDependenciesMap(tenantId);
         List<Task> sortedTasks = DagUtils.topologicalSort(allTasks, dependencyMap);
+        // TODO(DTS-05): this re-sort breaks topological order — use Kahn's algorithm with a priority queue of READY tasks only
         sortedTasks.sort((a, b) -> Integer.compare(b.getPriority(), a.getPriority()));
 
         for (Task task : sortedTasks) {

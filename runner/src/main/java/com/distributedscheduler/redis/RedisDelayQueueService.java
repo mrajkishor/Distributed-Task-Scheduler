@@ -21,6 +21,7 @@ public class RedisDelayQueueService {
     }
 
     public void addTaskToDelayQueue(String taskId, String tenantId, long delaySeconds) {
+        // TODO(DTS-19): score is due time only, so priority is ignored — add priority bands with aging
         long score = Instant.now().getEpochSecond() + delaySeconds;
         System.out.println("📥 Adding to ZSET: " + taskId + " with score " + score + " for tenant " + tenantId);
         redisTemplate.opsForZSet().add(getTenantKey(tenantId), taskId, score);

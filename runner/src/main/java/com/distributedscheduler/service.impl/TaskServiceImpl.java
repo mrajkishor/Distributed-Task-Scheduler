@@ -100,10 +100,12 @@ public class TaskServiceImpl implements TaskService {
 
                     // Store in Redis ZSET if delay > 0
                     // Trigger immediate or delayed execution
+                    // TODO(DTS-04): accept dependsOn at submit; hold tasks with unmet parents in WAITING and release them when all parents COMPLETE
                     if (request.getDelaySeconds() > 0) {
                         redisDelayQueueService.addTaskToDelayQueue(task.getId(), task.getTenantId(),
                                 request.getDelaySeconds());
                     } else {
+                        // TODO(DTS-17): persist first, then enqueue with score = now; do not execute on the HTTP request thread
                         retryHandler.handle(task); // 🔁 immediately execute
                     }
 

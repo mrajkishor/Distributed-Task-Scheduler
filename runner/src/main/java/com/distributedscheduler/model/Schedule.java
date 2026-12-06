@@ -4,6 +4,7 @@ package com.distributedscheduler.model;
  * Represents the scheduling configuration for a job.
  * Supports cron-based scheduling and recurring job execution.
  */
+// TODO(DTS-21): unused — wire cron scheduling (Spring CronExpression) to compute each next run
 public class Schedule {
 
     /**

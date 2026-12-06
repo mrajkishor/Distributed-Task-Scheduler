@@ -44,6 +44,7 @@ public class RetryHandler {
 
             metrics.recordRetry();
             metrics.recordRetryAttempt(retryCount + 1);
+            // TODO(DTS-24): the {} placeholder has no argument — pass task.getId() or remove this line
             logger.warn("🔁 Retrying task {}, workerId=worker-1");
 
             int delay = RetryBackoffCalculator.getBackoffDelaySeconds(retryCount + 1);
