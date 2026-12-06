@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distributed Task Scheduler — Interactive Architecture, Issues, Use Cases &amp; AI/ML</title>
+<style>
+  :root {
+    --bg: #f6f6f3; --panel: #ffffff; --ink: #1c1c1f; --muted: #66666d; --line: #d8d8dc; --soft: #efeff1;
+    --accent: #3456c8; --accent-soft: #e7ecfc;
+    --ok-f: #eef2ff; --ok-s: #4a66d4;
+    --warn-f: #fff3e3; --warn-s: #cf7f12;
+    --stub-f: #f4eefc; --stub-s: #7a58c2;
+    --ext-f: #ecf6ef; --ext-s: #3a915c;
+    --off-s: #9a9aa3;
+    --crit: #c62828; --high: #e06c00; --med: #b58800; --low: #5f7884;
+    --edge: #9b9ba3; --edge-on: #3456c8;
+    --shadow: 0 1px 2px rgba(0,0,0,.06), 0 2px 8px rgba(0,0,0,.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #131316; --panel: #1c1c21; --ink: #ececf0; --muted: #a1a1ab; --line: #34343b; --soft: #24242a;
+      --accent: #8aa2ff; --accent-soft: #263055;
+      --ok-f: #1e2540; --ok-s: #7f97f5;
+      --warn-f: #3a2b14; --warn-s: #f0a33c;
+      --stub-f: #2e2440; --stub-s: #b195ef;
+      --ext-f: #17301f; --ext-s: #6cc690;
+      --off-s: #6f6f78;
+      --crit: #ff6b6b; --high: #ff9a3d; --med: #e2bb3a; --low: #8fa7b3;
+      --edge: #5d5d66; --edge-on: #8aa2ff;
+      --shadow: 0 1px 2px rgba(0,0,0,.4);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  code, .mono { font-family: ui-monospace, "Cascadia Code", Consolas, Menlo, monospace; font-size: .92em; }
+  a { color: var(--accent); }
+  header { padding: 28px 32px 0; max-width: 1480px; margin: 0 auto; }
+  header h1 { margin: 0 0 4px; font-size: 24px; letter-spacing: -.01em; }
+  header p.sub { margin: 0; color: var(--muted); }
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 0; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; box-shadow: var(--shadow); }
+  .stat b { font-size: 18px; display: block; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: 12px; }
+  nav.tabs { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); margin-top: 18px; }
+  nav.tabs .inner { max-width: 1480px; margin: 0 auto; padding: 0 32px; display: flex; gap: 4px; overflow-x: auto; }
+  nav.tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 12px 14px; font: inherit; color: var(--muted); cursor: pointer; white-space: nowrap; }
+  nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+  nav.tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  main { max-width: 1480px; margin: 0 auto; padding: 22px 32px 60px; }
+  section[hidden] { display: none; }
+  h2 { font-size: 19px; margin: 0 0 6px; }
+  h3 { font-size: 15px; margin: 0 0 6px; }
+  p.lead { color: var(--muted); margin: 0 0 16px; max-width: 920px; }
+  .pill { display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: var(--panel); white-space: nowrap; }
+  .sev { color: #fff; border: 0; font-weight: 600; }
+  .sev.critical { background: var(--crit); } .sev.high { background: var(--high); } .sev.medium { background: var(--med); } .sev.low { background: var(--low); }
+  @media (prefers-color-scheme: dark) { .sev { color: #141416; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+  button.btn { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+  button.btn:hover { border-color: var(--accent); }
+  button.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  @media (prefers-color-scheme: dark) { button.btn.primary { color: #10131f; } }
+  button.btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
+  button.btn:disabled { opacity: .45; cursor: default; }
+
+  /* ---------- Architecture ---------- */
+  .arch { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
+  @media (max-width: 1100px) { .arch { grid-template-columns: minmax(0, 1fr); } }
+  .arch > * { min-width: 0; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+  .toolbar .label { color: var(--muted); font-size: 12.5px; margin-right: 4px; }
+  .diagram { padding: 10px; overflow-x: auto; }
+  .diagram svg { width: 100%; min-width: 900px; height: auto; display: block; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; padding: 8px 6px 2px; font-size: 12px; color: var(--muted); }
+  .legend i { display: inline-block; width: 14px; height: 10px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; border: 1.5px solid; }
+  svg .grp rect { fill: none; stroke: var(--line); stroke-width: 1.2; }
+  svg .grp text { fill: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .02em; }
+  svg .node { cursor: pointer; }
+  svg .node rect.box { stroke-width: 1.5; transition: opacity .2s; }
+  svg .node.ok rect.box { fill: var(--ok-f); stroke: var(--ok-s); }
+  svg .node.warn rect.box { fill: var(--warn-f); stroke: var(--warn-s); }
+  svg .node.stub rect.box { fill: var(--stub-f); stroke: var(--stub-s); }
+  svg .node.ext rect.box { fill: var(--ext-f); stroke: var(--ext-s); }
+  svg .node.off rect.box { fill: var(--panel); stroke: var(--off-s); stroke-dasharray: 5 4; }
+  svg .node text.t { fill: var(--ink); font-size: 12.5px; font-weight: 600; }
+  svg .node text.s { fill: var(--muted); font-size: 10.5px; }
+  svg .node text.k { white-space: pre; fill: var(--ink); font-size: 10.5px; font-family: ui-monospace, Consolas, Menlo, monospace; }
+  svg .node.sel rect.box { stroke-width: 3; }
+  svg .node:focus { outline: none; }
+  svg .node:focus-visible rect.box { stroke-width: 3; stroke: var(--accent); }
+  svg .badge circle { stroke: var(--panel); stroke-width: 2; }
+  svg .badge text { fill: #fff; font-size: 10px; font-weight: 700; }
+  svg .edge path { fill: none; stroke: var(--edge); stroke-width: 1.4; transition: opacity .2s, stroke .2s; }
+  svg .edge text { fill: var(--muted); font-size: 10px; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+  svg.flowing .node { opacity: .28; } svg.flowing .edge { opacity: .12; }
+  svg.flowing .node.on, svg.flowing .edge.on { opacity: 1; }
+  svg.flowing .edge.on path { stroke: var(--edge-on); stroke-width: 2.2; }
+  svg.flowing .edge.cur path { stroke-dasharray: 6 5; animation: dash 0.9s linear infinite; }
+  svg.flowing .node.cur rect.box { stroke-width: 3.2; }
+  svg .stepnum circle { fill: var(--accent); } svg .stepnum text { fill: #fff; font-size: 10.5px; font-weight: 700; }
+  @media (prefers-color-scheme: dark) { svg .stepnum text { fill: #10131f; } }
+  @keyframes dash { to { stroke-dashoffset: -22; } }
+  @media (prefers-reduced-motion: reduce) { svg.flowing .edge.cur path { animation: none; } }
+  .side { padding: 16px 18px; position: sticky; top: 60px; max-height: calc(100vh - 80px); overflow: auto; }
+  .side .muted { color: var(--muted); }
+  .side h3 { font-size: 16px; }
+  .side dl { margin: 10px 0 0; }
+  .side dt { font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-top: 12px; }
+  .side dd { margin: 3px 0 0; }
+  .side ul { margin: 4px 0 0; padding-left: 18px; }
+  .side li { margin: 2px 0; }
+  .steps { list-style: none; padding: 0; margin: 10px 0 0; counter-reset: s; }
+  .steps li { padding: 8px 10px 8px 36px; border-radius: 8px; position: relative; cursor: pointer; margin: 2px 0; }
+  .steps li::before { counter-increment: s; content: counter(s); position: absolute; left: 8px; top: 8px; width: 20px; height: 20px; border-radius: 50%; background: var(--soft); color: var(--muted); font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+  .steps li.cur { background: var(--accent-soft); }
+  .steps li.cur::before { background: var(--accent); color: #fff; }
+  .steps li:hover { background: var(--soft); }
+  .steps li.cur:hover { background: var(--accent-soft); }
+  .issue-link { cursor: pointer; text-decoration: underline; text-decoration-style: dotted; }
+  .kv { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .kv th, .kv td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .kv th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+  @media (max-width: 1000px) { .two { grid-template-columns: 1fr; } }
+  .pad { padding: 16px 18px; }
+
+  /* ---------- Issues ---------- */
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0 14px; }
+  .filters input[type=search] { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); min-width: 240px; }
+  .issue { margin-bottom: 10px; }
+  .issue > summary { list-style: none; cursor: pointer; padding: 12px 16px; display: grid; grid-template-columns: 76px 1fr auto; gap: 12px; align-items: center; }
+  .issue > summary::-webkit-details-marker { display: none; }
+  .issue > summary .id { font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .issue > summary .ttl { font-weight: 600; }
+  .issue > summary .meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+  .issue[open] > summary { border-bottom: 1px solid var(--line); }
+  .issue .body { padding: 14px 18px 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 1000px) { .issue .body { grid-template-columns: 1fr; } .issue > summary { grid-template-columns: 1fr; } .issue > summary .meta { justify-content: flex-start; } }
+  .issue .body h4 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .issue .body p { margin: 0 0 12px; }
+  .issue .where { margin: 0 0 12px; padding: 0; list-style: none; }
+  .issue .where li code { background: var(--soft); padding: 1px 6px; border-radius: 5px; }
+  .fixbox { background: var(--soft); border-radius: 10px; padding: 12px 14px; }
+  .fixbox .tag { font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--accent); text-transform: uppercase; }
+  .fixbox ol { margin: 6px 0 10px; padding-left: 0; list-style: none; }
+  .fixbox li { margin: 4px 0; display: flex; gap: 8px; align-items: flex-start; }
+  .fixbox li input { margin-top: 3px; }
+  .fixbox .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8px; }
+  @media (max-width: 700px) { .fixbox .grid { grid-template-columns: 1fr; } }
+  .fixbox label { font-size: 11.5px; color: var(--muted); display: block; }
+  .fixbox input[type=text], .fixbox select, .fixbox textarea { width: 100%; font: inherit; font-size: 13px; padding: 5px 8px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+  .fixbox textarea { min-height: 54px; resize: vertical; margin-top: 2px; }
+  pre.todo { margin: 8px 0 0; background: var(--panel); border: 1px dashed var(--line); border-radius: 8px; padding: 8px 10px; overflow-x: auto; font-size: 12px; }
+  .status-open { } .st { font-size: 11.5px; padding: 1px 8px; border-radius: 999px; background: var(--soft); color: var(--muted); }
+  .st.inprog { background: var(--accent-soft); color: var(--accent); } .st.fixed { background: var(--ext-f); color: var(--ext-s); } .st.wont { text-decoration: line-through; }
+  .sevbar { display: flex; height: 10px; border-radius: 6px; overflow: hidden; margin: 6px 0 2px; max-width: 520px; }
+  .sevbar span { display: block; }
+
+  /* ---------- Use cases ---------- */
+  .segtabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+  .ucgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+  .uc { padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+  .uc p { margin: 0; color: var(--muted); }
+  .chain { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 12px; }
+  .chain span.step { background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px; }
+  .chain span.arrow { color: var(--muted); }
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .fit { font-size: 12px; font-weight: 600; }
+  .fit.ready { color: var(--ext-s); } .fit.partial { color: var(--warn-s); }
+
+  /* ---------- AI/ML ---------- */
+  .aigrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 14px; }
+  .ai { padding: 16px 18px; }
+  .ai .row { display: grid; grid-template-columns: 92px 1fr; gap: 6px 10px; font-size: 13px; margin-top: 8px; }
+  .ai .row dt { color: var(--muted); font-size: 12px; }
+  .ai .row dd { margin: 0; }
+  .phase { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 6px 0 22px; }
+  @media (max-width: 1000px) { .phase { grid-template-columns: 1fr 1fr; } }
+  .phase .card { padding: 14px 16px; }
+  .phase .n { font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: .06em; text-transform: uppercase; }
+  .phase ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
+  .note { border-left: 3px solid var(--accent); padding: 8px 14px; background: var(--panel); border-radius: 0 8px 8px 0; margin: 14px 0; color: var(--muted); }
+  footer { color: var(--muted); font-size: 12px; text-align: center; padding: 20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Distributed Task Scheduler — architecture, issues, use cases &amp; AI/ML</h1>
+  <p class="sub">An interactive review of the <code>master</code> branch (commit <code>598d136</code>), reviewed 6 Dec 2026. Every issue links back to the file and line it was found in.</p>
+  <div class="stats" id="stats"></div>
+</header>
+<nav class="tabs" aria-label="Sections"><div class="inner" role="tablist">
+  <button role="tab" data-tab="arch" aria-selected="true">Architecture</button>
+  <button role="tab" data-tab="issues" aria-selected="false">Issues &amp; gaps</button>
+  <button role="tab" data-tab="usecases" aria-selected="false">Use cases (IT / B2B / B2C)</button>
+  <button role="tab" data-tab="ai" aria-selected="false">AI / ML opportunities</button>
+</div></nav>
+
+<main>
+<!-- ======================= ARCHITECTURE ======================= -->
+<section id="tab-arch">
+  <h2>System architecture</h2>
+  <p class="lead">One Spring Boot service (<code>runner</code>) takes the API requests and runs the scheduler. All of its state lives in Redis. Click any box to see what it does, which files it lives in, and which issues affect it. Pick a flow to walk through it one step at a time.</p>
+  <div class="arch">
+    <div>
+      <div class="toolbar" id="flowbar"><span class="label">Walk through a flow:</span></div>
+      <div class="card diagram">
+        <svg id="svg" viewBox="0 0 1290 812" role="img" aria-label="Architecture diagram of the Distributed Task Scheduler"></svg>
+        <div class="legend">
+          <span><i style="background:var(--ok-f);border-color:var(--ok-s)"></i>Implemented</span>
+          <span><i style="background:var(--warn-f);border-color:var(--warn-s)"></i>Implemented, has issues</span>
+          <span><i style="background:var(--stub-f);border-color:var(--stub-s)"></i>Simulated / stub</span>
+          <span><i style="background:var(--ext-f);border-color:var(--ext-s)"></i>Infrastructure / external</span>
+          <span><i style="border-style:dashed;border-color:var(--off-s)"></i>Configured but not wired</span>
+          <span>● number = open issues on that component (red if any is critical)</span>
+        </div>
+      </div>
+    </div>
+    <aside class="card side" id="side" aria-live="polite"></aside>
+  </div>
+
+  <div class="two">
+    <div class="card pad">
+      <h3>Redis key schema (as written by the code)</h3>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Type</th><th>Written by</th><th>Purpose</th></tr></thead>
+        <tbody id="redisTable"></tbody>
+      </table>
+    </div>
+    <div class="card pad">
+      <h3>Modules &amp; tech stack</h3>
+      <table class="kv">
+        <thead><tr><th>Module</th><th>Stack</th><th>Role</th></tr></thead>
+        <tbody id="moduleTable"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ISSUES ======================= -->
+<section id="tab-issues" hidden>
+  <h2>Issues &amp; missing pieces</h2>
+  <p class="lead">Each item gives the evidence, the impact, a proposed fix and a <b>fix placeholder</b>: a checklist, owner, target, status and notes. Your edits are saved in this browser only. Use <b>Export</b> to download them as Markdown, or <b>Copy as GitHub issue</b> to file one. Matching <code>TODO(DTS-xx)</code> comments are already in the source code: search for an issue's id to find every place it affects. Line numbers are from commit <code>598d136</code>, before those comments were added, so they may be a few lines off.</p>
+  <div id="sevSummary"></div>
+  <div class="filters" id="issueFilters"></div>
+  <div id="issueList"></div>
+</section>
+
+<!-- ======================= USE CASES ======================= -->
+<section id="tab-usecases" hidden>
+  <h2>Where this scheduler fits</h2>
+  <p class="lead">Use cases grouped by market. Each card shows the task chain it would run, the scheduler features it relies on, and which open issues stand in the way of running it in production.</p>
+  <div class="segtabs" id="segtabs"></div>
+  <div class="ucgrid" id="ucgrid"></div>
+</section>
+
+<!-- ======================= AI / ML ======================= -->
+<section id="tab-ai" hidden>
+  <h2>AI / ML opportunities</h2>
+  <p class="lead">Each idea is tied to the point in the code where it would plug in, the data it needs, and the issues to fix first. Most ideas need execution history, which today is lost because nothing is stored in PostgreSQL or published to Kafka. That's why fixing <span class="issue-link" data-issue="DTS-18">DTS-18</span> comes first in the roadmap.</p>
+  <h3>Suggested roadmap</h3>
+  <div class="phase" id="phases"></div>
+  <div class="aigrid" id="aigrid"></div>
+  <div class="note"><b>Guardrails:</b> remove personal data from payloads and logs before they reach any LLM, keep a person in the loop for DLQ replays and AI-generated DAGs, and log every model decision (prediction, score, chosen action) next to the task so results can be audited and models retrained.</div>
+</section>
+</main>
+<footer>Generated from a read of the source code. Line numbers refer to commit 598d136, before the TODO(DTS-xx) comments were added. Fix-placeholder edits are saved only in this browser.</footer>
+
+<script>
+/* =====================================================================
+   DATA
+   ===================================================================== */
+const R = 'runner/src/main/java/com/distributedscheduler/';
+const W = 190, H = 58, C1 = 280, C2 = 520, C3 = 760;
+const ROW = { A: 60, B: 170, C: 280, D: 390, E: 500, F: 610, G: 720 };
+
+const groups = [
+  { x: 15, y: 22, w: 220, h: 230, label: 'CLIENTS' },
+  { x: 255, y: 22, w: 720, h: 778, label: 'RUNNER — Spring Boot 3.4 · Java 17 · :8081' },
+  { x: 995, y: 22, w: 280, h: 778, label: 'DATA & INFRASTRUCTURE (docker-compose)' },
+];
+
+const nodes = [
+  { id: 'c_api', x: 35, y: ROW.A, w: 180, kind: 'ext', t: 'API clients', s: 'curl · Postman · services',
+    role: 'Any HTTP client calling the REST API with JSON. A tenant is chosen by the X-Tenant-ID header or the tenantId field in the body.',
+    files: ['docs/api/openapi.yaml', 'docs/api-endpoints.md'] },
+  { id: 'c_cron', x: 35, y: ROW.B, w: 180, kind: 'ext', t: 'express-cron-client', s: ':4001 · node-cron every 5 min',
+    role: 'A Node/Express demo client. Every 5 minutes (or on POST /generate-now) it logs in, creates 4 order tasks (CheckInventory → ConfirmPayment → PackageOrder → ShipOrder), then adds their dependencies by name.',
+    files: ['express-cron-client/jobs/dagTaskJob.js', 'express-cron-client/services/taskService.js'], issues: ['DTS-04'] },
+
+  { id: 'f_log', x: C1, y: ROW.A, kind: 'ok', t: 'LoggingFilter', s: 'traceId → MDC · JSON logs',
+    role: 'Gives every request a new UUID traceId plus the method and path in the MDC, so JSON log lines (logstash-logback-encoder) can be linked together.',
+    files: [R + 'logging/LoggingFilter.java', 'runner/src/main/resources/logback-spring.xml'], issues: ['DTS-24'] },
+  { id: 'f_sec', x: C2, y: ROW.A, kind: 'warn', t: 'Security filter chain', s: 'SecurityConfig · JWT filter',
+    role: 'A stateless Spring Security chain. /auth/** and /actuator/** are public, and /tasks/** is public too (marked "TEMPORARY"). JWTAuthenticationFilter reads a Bearer token and grants ROLE_{role} from the token\'s claim.',
+    files: [R + 'config/SecurityConfig.java', R + 'security/JWTAuthenticationFilter.java', R + 'security/JWTUtil.java', R + 'security/CustomUserDetailsService.java'],
+    issues: ['DTS-01', 'DTS-02', 'DTS-09', 'DTS-15'] },
+  { id: 'c_act', x: C3, y: ROW.A, kind: 'ok', t: 'Spring Actuator', s: '/health · /prometheus · /info',
+    role: 'Exposes health (Redis, disk space, queue health indicator) and Micrometer metrics for Prometheus to scrape.',
+    files: ['runner/src/main/resources/application.yaml'], issues: ['DTS-14'] },
+
+  { id: 'c_task', x: C1, y: ROW.B, kind: 'warn', t: 'TaskController', s: 'POST /tasks · GET /tasks/{id} · deps',
+    role: 'Submit a task (validated TaskRequest), fetch one by id (X-Tenant-ID header), or add dependencies by task name (POST /tasks/dependencies).',
+    files: [R + 'controller/TaskController.java', R + 'dto/TaskRequest.java', R + 'dto/TaskResponse.java'], issues: ['DTS-02', 'DTS-20'] },
+  { id: 'c_auth', x: C2, y: ROW.B, kind: 'warn', t: 'AuthController', s: 'POST /auth/login → JWT',
+    role: 'Returns a signed JWT for whatever username, role and tenantId are in the request body. It never checks a password.',
+    files: [R + 'controller/AuthController.java'], issues: ['DTS-01'] },
+  { id: 'c_dag', x: C3, y: ROW.B, kind: 'ok', t: 'DagController', s: 'POST /dag/run  (ROLE_ADMIN)',
+    role: 'Runs one pass of the DAG for a tenant. Protected by @PreAuthorize("hasRole(\'ADMIN\')").',
+    files: [R + 'controller/DagController.java'], issues: ['DTS-05'] },
+
+  { id: 's_task', x: C1, y: ROW.C, kind: 'warn', t: 'TaskServiceImpl', s: 'create · dedupe · cycle check',
+    role: 'Builds the Task, checks idempotency, checks the tenant\'s whole graph for cycles, then either runs it now (delay 0) or adds it to the delay ZSET. Finally it saves the task and its name index.',
+    files: [R + 'service.impl/TaskServiceImpl.java', R + 'service/TaskService.java'], issues: ['DTS-04', 'DTS-17', 'DTS-13'] },
+  { id: 's_idem', x: C2, y: ROW.C, kind: 'warn', t: 'IdempotencyService', s: 'hash(request) → taskId · 10 min',
+    role: 'Builds a key from tenant + idempotencyKey (or a hash of the request) and maps it to the task id for 10 minutes, so retried submissions return the same task.',
+    files: [R + 'service/idempotency/IdempotencyService.java', R + 'service/idempotency/RedisIdempotencyRepository.java'], issues: ['DTS-16'] },
+  { id: 's_dagexec', x: C3, y: ROW.C, kind: 'warn', t: 'DagExecutorService', s: 'load graph → sort → run ready',
+    role: 'Loads every task and dependency for the tenant (Redis KEYS), sorts them topologically and then by priority, and runs each task that is not complete, has its dependencies met, and is due.',
+    files: [R + 'service/dag/DagExecutorService.java'], issues: ['DTS-05', 'DTS-13'] },
+
+  { id: 'p_poll', x: C1, y: ROW.D, kind: 'warn', t: 'DelayQueuePoller', s: '@Scheduled every 1 s · per tenant',
+    role: 'Every second, for a fixed list of tenants, it reads the due task ids from delayed_tasks:{tenant}, removes each from the ZSET, takes a 30 s lock and hands the task to RetryHandler.',
+    files: [R + 'scheduler/DelayQueuePoller.java', R + 'redis/RedisDelayQueueService.java'], issues: ['DTS-03', 'DTS-11', 'DTS-17', 'DTS-19'] },
+  { id: 's_dagutil', x: C2, y: ROW.D, kind: 'ok', t: 'DagUtils', s: 'cycle detection · topological sort',
+    role: 'Pure graph utilities: DFS cycle detection and Kahn-style topological sort. DAGValidationService wraps them but is never called.',
+    files: [R + 'util/DagUtils.java', R + 'service/dag/DAGValidationService.java'], issues: ['DTS-25'] },
+  { id: 's_runner', x: C3, y: ROW.D, kind: 'stub', t: 'TaskRunner (DAG)', s: 'lock 60 s · sleep(300) · COMPLETED',
+    role: 'Runs a DAG task, but only pretends to: it sets the status to RETRYING (used as "running"), sleeps 300 ms and marks it COMPLETED. It sends no notification, records no metrics and never uses the DLQ.',
+    files: [R + 'service/dag/TaskRunner.java'], issues: ['DTS-06'] },
+
+  { id: 'r_retry', x: C1, y: ROW.E, kind: 'warn', t: 'RetryHandler', s: 'run → backoff 2ⁿ s → DLQ',
+    role: 'Calls TaskExecutor. On an exception it either puts the task back in the delay ZSET with a 2^attempt-second backoff, or moves it to the DLQ once maxRetries is reached.',
+    files: [R + 'retry/RetryHandler.java', R + 'util/RetryBackoffCalculator.java'], issues: ['DTS-03', 'DTS-21', 'DTS-24'] },
+  { id: 'e_exec', x: C2, y: ROW.E, kind: 'stub', t: 'TaskExecutor', s: 'simulated run · metrics · notify',
+    role: 'Works out whether the task is independent or part of a DAG, "runs" it (fails only if payload.fail == true), records success/failure counters and a timer, then always sends a notification.',
+    files: [R + 'consumer/TaskExecutor.java'], issues: ['DTS-08'] },
+  { id: 'l_lock', x: C3, y: ROW.E, kind: 'warn', t: 'RedisLockService', s: 'SET NX lock:task:{id} PX ttl',
+    role: 'A simple distributed lock using SET NX with a TTL. It stores a random value but never checks who owns the lock when releasing it.',
+    files: [R + 'lock/RedisLockService.java'], issues: ['DTS-03', 'DTS-07'] },
+
+  { id: 'q_dlq', x: C1, y: ROW.F, kind: 'warn', t: 'DeadLetterQueueService', s: 'LPUSH dlq:{tenant}',
+    role: 'Pushes the failed task\'s JSON onto a Redis list for each tenant. There is no API to inspect or replay it.',
+    files: [R + 'dlq/DeadLetterQueueService.java'], issues: ['DTS-20'] },
+  { id: 'n_notify', x: C2, y: ROW.F, kind: 'warn', t: 'NotificationService', s: 'webhook POST · email (TODO)',
+    role: 'POSTs {taskId, status, tenantId, retryCount, timestamp} to the task\'s notificationUrl. Email is only logged as "not yet implemented".',
+    files: [R + 'notification/NotificationService.java'], issues: ['DTS-23'] },
+  { id: 'm_metrics', x: C3, y: ROW.F, kind: 'warn', t: 'Metrics & health', s: 'Micrometer · QueueHealthIndicator',
+    role: 'Counters (task_success_count, task_failure_count, task_retry_count, task_retry_attempts), a timer (task_execution_duration_sec by type), a task_queue_size gauge, and a custom health indicator.',
+    files: [R + 'metrics/PrometheusMetricsCollector.java', R + 'metrics/QueueHealthIndicator.java'], issues: ['DTS-14', 'DTS-13'] },
+  { id: 'g_shut', x: C3, y: ROW.G, kind: 'warn', t: 'GracefulShutdownHandler', s: 'on ContextClosed: stop pool · free locks',
+    role: 'When the app shuts down, it stops the ThreadPoolTaskExecutor and deletes every lock:* key in Redis.',
+    files: [R + 'shutdown/GracefulShutdownHandler.java', R + 'config/TaskExecutorConfig.java'], issues: ['DTS-07'] },
+
+  { id: 'x_prom', x: 1010, y: ROW.A, w: 115, kind: 'ext', t: 'Prometheus', s: ':9090',
+    role: 'Scrapes /actuator/prometheus on host.docker.internal:8081.', files: ['infrastructure/monitoring/prometheus.yml'] },
+  { id: 'x_graf', x: 1150, y: ROW.A, w: 115, kind: 'ext', t: 'Grafana', s: ':3000',
+    role: 'Dashboards for task throughput, failures, retries and execution time.', files: ['infrastructure/monitoring/grafana-dashboard-task-scheduler.json', 'infrastructure/monitoring/dashboard.json'] },
+  { id: 'x_elk', x: 1010, y: ROW.B, w: 255, kind: 'ext', t: 'ELK stack', s: 'Logstash :5044 → Elasticsearch :9200 → Kibana :5601',
+    role: 'Collects the structured JSON logs. The Logstash pipeline is in infrastructure/logstash/logstash.conf.', files: ['infrastructure/logstash/logstash.conf', 'infrastructure/docker-compose.yml'] },
+  { id: 'x_redis', x: 1010, y: ROW.C, w: 255, h: 280, kind: 'ext', t: 'Redis 7.2', s: ':6379 · the only system of record today',
+    keys: ['task:{t}:{id}            STRING', 'task:name:{t}:{name}     STRING', 'task:deps:{t}:{id}       SET', 'delayed_tasks:{t}        ZSET', 'dlq:{t}                  LIST', 'lock:task:{id}           STRING+TTL', 'idempotency key → taskId STRING+TTL'],
+    role: 'Stores tasks, the name index, dependency sets, per-tenant delay queues, DLQ lists, locks and idempotency keys. Nothing is persisted anywhere else, so execution history is lost when Redis evicts or flushes data.',
+    files: [R + 'repository/TaskRedisRepository.java', R + 'config/RedisConfig.java'], issues: ['DTS-13', 'DTS-18'] },
+  { id: 'x_webhook', x: 1010, y: ROW.F, w: 255, kind: 'ext', t: 'webhook-mock-server', s: ':4000 · POST /webhook · GET /logs',
+    role: 'A small Express receiver that keeps the last 50 webhook payloads in memory so notifications can be checked.', files: ['webhook-mock-server/server.js'] },
+  { id: 'x_kafka', x: 1010, y: ROW.G, w: 120, kind: 'off', t: 'Kafka', s: ':9092 · not wired',
+    role: 'spring-kafka is a dependency and the broker runs in docker-compose, but no producer or consumer exists. Planned in checklist 3.8 (issue #103).', files: ['runner/pom.xml', 'infrastructure/docker-compose.yml'], issues: ['DTS-18'] },
+  { id: 'x_pg', x: 1145, y: ROW.G, w: 120, kind: 'off', t: 'PostgreSQL', s: ':5432 · not wired',
+    role: 'Spring Data JPA and the Postgres driver are dependencies and a datasource is configured, but there are no entities or repositories. Planned in checklist 2.9 (issue #102). The credentials also differ from docker-compose.', files: ['runner/pom.xml', 'runner/src/main/resources/application.yaml'], issues: ['DTS-18'] },
+];
+
+/* Edges: hand-routed orthogonal polylines (pts), flows they belong to, optional label {x,y,text,anchor,rot} */
+const edges = [
+  { id: 'e1', from: 'c_api', to: 'f_log', pts: [[215, 89], [280, 89]], flows: ['submit', 'delayed', 'dag', 'auth'] },
+  { id: 'e2', from: 'c_cron', to: 'f_log', pts: [[215, 199], [245, 199], [245, 105], [280, 105]], flows: ['submit'] },
+  { id: 'e3', from: 'f_log', to: 'f_sec', pts: [[470, 89], [520, 89]], flows: ['submit', 'delayed', 'dag', 'auth'] },
+  { id: 'e4', from: 'f_sec', to: 'c_task', pts: [[560, 118], [560, 144], [375, 144], [375, 170]], flows: ['submit', 'delayed'], label: { x: 467, y: 139, text: '/tasks/** permitAll ⚠' } },
+  { id: 'e5', from: 'f_sec', to: 'c_auth', pts: [[615, 118], [615, 170]], flows: ['auth'] },
+  { id: 'e6', from: 'f_sec', to: 'c_dag', pts: [[670, 118], [670, 144], [855, 144], [855, 170]], flows: ['dag'], label: { x: 762, y: 139, text: 'ROLE_ADMIN' } },
+  { id: 'e7', from: 'c_task', to: 's_task', pts: [[375, 228], [375, 280]], flows: ['submit', 'delayed'] },
+  { id: 'e8', from: 's_task', to: 's_idem', pts: [[470, 309], [520, 309]], flows: ['submit', 'delayed'] },
+  { id: 'e9', from: 's_task', to: 'x_redis', pts: [[440, 280], [440, 252], [985, 252], [985, 292], [1010, 292]], flows: ['submit', 'delayed'], label: { x: 712, y: 247, text: 'SET task · ZADD delayed_tasks:{t}' } },
+  { id: 'e10', from: 's_idem', to: 'x_redis', pts: [[690, 338], [690, 352], [1010, 352]], flows: ['submit', 'delayed'], label: { x: 742, y: 348, text: 'idem key · TTL 10m' } },
+  { id: 'e11', from: 's_task', to: 's_dagutil', pts: [[430, 338], [430, 372], [580, 372], [580, 390]], flows: ['submit'], label: { x: 505, y: 385, text: 'cycle check' } },
+  { id: 'e12', from: 's_dagexec', to: 's_dagutil', pts: [[805, 338], [805, 372], [650, 372], [650, 390]], flows: ['dag'], label: { x: 728, y: 385, text: 'topo sort' } },
+  { id: 'e13', from: 'c_dag', to: 's_dagexec', pts: [[855, 228], [855, 280]], flows: ['dag'] },
+  { id: 'e14', from: 's_dagexec', to: 's_runner', pts: [[855, 338], [855, 390]], flows: ['dag'] },
+  { id: 'e15', from: 's_dagexec', to: 'x_redis', pts: [[950, 318], [1010, 318]], flows: ['dag'] },
+  { id: 'e16', from: 's_runner', to: 'l_lock', pts: [[855, 448], [855, 500]], flows: ['dag'] },
+  { id: 'e17', from: 's_runner', to: 'x_redis', pts: [[950, 419], [1010, 419]], flows: ['dag'] },
+  { id: 'e18', from: 'l_lock', to: 'x_redis', pts: [[950, 529], [1010, 529]], flows: ['delayed', 'dag'] },
+  { id: 'e19', from: 'p_poll', to: 'x_redis', pts: [[450, 448], [450, 462], [1010, 462]], flows: ['delayed'], label: { x: 640, y: 479, text: 'every 1 s: ZRANGEBYSCORE ≤ now → ZREM' } },
+  { id: 'e21', from: 'p_poll', to: 'r_retry', pts: [[375, 448], [375, 500]], flows: ['delayed'] },
+  { id: 'e22', from: 's_task', to: 'r_retry', pts: [[280, 322], [266, 322], [266, 515], [280, 515]], flows: ['submit'], label: { x: 249, y: 418, text: 'delay = 0 → runs inside the HTTP request', rot: -90 } },
+  { id: 'e23', from: 'r_retry', to: 'e_exec', pts: [[470, 529], [520, 529]], flows: ['submit', 'delayed'] },
+  { id: 'e24', from: 'r_retry', to: 'x_redis', pts: [[455, 558], [455, 596], [1040, 596], [1040, 560]], flows: ['delayed'], label: { x: 540, y: 589, text: 'on failure: ZADD now + 2ⁿ s' } },
+  { id: 'e25', from: 'r_retry', to: 'q_dlq', pts: [[375, 558], [375, 610]], flows: ['delayed'], label: { x: 369, y: 588, text: 'exhausted', anchor: 'end' } },
+  { id: 'e27', from: 'e_exec', to: 'n_notify', pts: [[615, 558], [615, 610]], flows: ['submit', 'delayed'] },
+  { id: 'e29', from: 'e_exec', to: 'm_metrics', pts: [[690, 558], [690, 580], [820, 580], [820, 610]], flows: ['submit', 'delayed', 'obs'] },
+  { id: 'e28', from: 'n_notify', to: 'x_webhook', pts: [[690, 668], [690, 690], [1080, 690], [1080, 668]], flows: ['submit', 'delayed'], label: { x: 880, y: 705, text: 'POST notificationUrl' } },
+  { id: 'e31', from: 'x_graf', to: 'x_prom', pts: [[1150, 89], [1125, 89]], flows: ['obs'] },
+  { id: 'e33', from: 'g_shut', to: 'x_redis', pts: [[950, 749], [985, 749], [985, 545], [1010, 545]], flows: ['shutdown'] },
+];
+
+const flows = [
+  { id: 'submit', name: 'Submit a task (delay 0)', steps: [
+    { n: ['c_api', 'c_cron', 'f_log'], e: ['e1', 'e2'], text: 'A client POSTs /tasks. LoggingFilter assigns a new traceId and puts it in the MDC.' },
+    { n: ['f_sec'], e: ['e3'], text: 'The security chain lets /tasks/** through without authentication ("TEMPORARY"). The tenant comes from the body, not from a verified identity.', issues: ['DTS-02'] },
+    { n: ['c_task', 's_task'], e: ['e4', 'e7'], text: 'TaskController validates the TaskRequest and calls TaskServiceImpl.createTask().' },
+    { n: ['s_idem', 'x_redis'], e: ['e8', 'e10'], text: 'The idempotency key is looked up. On a hit, the existing task is returned. The lookup and the later store are separate steps, so this can race.', issues: ['DTS-16'] },
+    { n: ['s_dagutil'], e: ['e11'], text: 'The whole tenant graph is loaded with Redis KEYS and checked for cycles. A brand-new task has no dependencies yet, so this check never catches anything here.', issues: ['DTS-13'] },
+    { n: ['r_retry', 'e_exec'], e: ['e22', 'e23'], text: 'delaySeconds = 0, so the task runs right away on the HTTP request thread, before it has been saved and before any dependencies exist.', issues: ['DTS-17', 'DTS-04'] },
+    { n: ['m_metrics', 'n_notify', 'x_webhook'], e: ['e29', 'e27', 'e28'], text: 'Metrics are recorded and a webhook is POSTed to notificationUrl. RestTemplate has no timeout, so a slow endpoint blocks the request.', issues: ['DTS-23'] },
+    { n: ['x_redis'], e: ['e9'], text: 'The task JSON and the name index are saved, then the idempotency mapping is stored with a 10-minute TTL. The client gets 201 with the task.' },
+  ] },
+  { id: 'delayed', name: 'Delayed task → retry → DLQ', steps: [
+    { n: ['c_api', 'f_log', 'f_sec', 'c_task', 's_task'], e: ['e1', 'e3', 'e4', 'e7'], text: 'A task is submitted with delaySeconds > 0.' },
+    { n: ['x_redis', 's_idem'], e: ['e9', 'e8', 'e10'], text: 'ZADD delayed_tasks:{tenant} with score = now + delay (in whole seconds), then the task is saved. The ZSET entry is written before the task itself.' },
+    { n: ['p_poll', 'x_redis'], e: ['e19'], text: 'Every second the poller loops over a hard-coded list of tenants (default, clientA, clientB) and reads the due ids. Tasks for any other tenant never run.', issues: ['DTS-11'] },
+    { n: ['p_poll', 'l_lock', 'x_redis'], e: ['e18'], text: 'The id is removed from the ZSET, then a lock is taken with SET NX lock:task:{id} for 30 s. The poller never releases this lock.', issues: ['DTS-03'] },
+    { n: ['r_retry', 'e_exec', 'n_notify', 'm_metrics'], e: ['e21', 'e23', 'e27', 'e29'], text: 'RetryHandler → TaskExecutor runs a simulated execution (it fails only when payload.fail = true), records metrics and sends a notification.', issues: ['DTS-08'] },
+    { n: ['r_retry', 'x_redis'], e: ['e24'], text: 'On failure: retryCount++, status RETRYING, and the task goes back into the ZSET with a 2ⁿ s backoff (2, 4, 8, 16 s…) with no jitter and no cap.', issues: ['DTS-21'] },
+    { n: ['p_poll', 'l_lock'], e: ['e19', 'e18'], text: 'Bug: the retry falls due within 30 s while the old lock still exists. The poller has already removed it from the ZSET, so it skips the task and the task is lost, stuck in RETRYING for good.', issues: ['DTS-03'] },
+    { n: ['q_dlq'], e: ['e25'], text: 'If a retry does reach maxRetries, the task is marked DLQ and its JSON is pushed onto dlq:{tenant}. There is no way to inspect or replay it.', issues: ['DTS-20'] },
+  ] },
+  { id: 'dag', name: 'DAG run (POST /dag/run)', steps: [
+    { n: ['c_api', 'f_log', 'f_sec'], e: ['e1', 'e3'], text: 'The caller sends a Bearer JWT with role ADMIN. Anyone can mint such a token from /auth/login.', issues: ['DTS-01'] },
+    { n: ['c_dag', 's_dagexec'], e: ['e6', 'e13'], text: 'DagController calls DagExecutorService.executeDag(tenant) on the request thread.' },
+    { n: ['s_dagexec', 'x_redis'], e: ['e15'], text: 'Every task and dependency set for the tenant is loaded using Redis KEYS (an O(N), blocking call).', issues: ['DTS-13'] },
+    { n: ['s_dagutil'], e: ['e12'], text: 'The tasks are sorted topologically, then re-sorted by priority, which throws the dependency order away.', issues: ['DTS-05'] },
+    { n: ['s_dagexec'], e: [], text: 'Tasks that are COMPLETED, have unmet dependencies or are not yet due are skipped. A skipped task is not looked at again in this pass, so a chain needs several /dag/run calls.', issues: ['DTS-05'] },
+    { n: ['s_runner', 'l_lock', 'x_redis'], e: ['e14', 'e16', 'e17'], text: 'TaskRunner takes a 60 s lock, marks the task RETRYING, sleeps 300 ms and marks it COMPLETED. It sends no notification, records no metrics and never uses the DLQ.', issues: ['DTS-06'] },
+  ] },
+  { id: 'auth', name: 'Login & JWT', steps: [
+    { n: ['c_api', 'f_log', 'f_sec', 'c_auth'], e: ['e1', 'e3', 'e5'], text: 'POST /auth/login with {username, role, tenantId}. A token is signed for exactly what the caller asked for. There is no password and no user store.', issues: ['DTS-01'] },
+    { n: ['f_sec'], e: [], text: 'On later requests, JWTAuthenticationFilter grants ROLE_{role} from the token. A bad or expired token throws an exception, which comes back as a 500 instead of a 401.', issues: ['DTS-15', 'DTS-09'] },
+  ] },
+  { id: 'obs', name: 'Observability', steps: [
+    { n: ['f_log', 'x_elk'], e: [], text: 'Logs are written as JSON with a traceId. The id is new for every request and isn\'t passed to poller threads.', issues: ['DTS-24'] },
+    { n: ['e_exec', 'm_metrics', 'c_act'], e: ['e29'], text: 'Micrometer counters and timers are exposed on /actuator/prometheus. The queue-size gauge runs KEYS task:* on every scrape.', issues: ['DTS-14', 'DTS-13'] },
+    { n: ['x_prom', 'x_graf'], e: ['e31'], text: 'Prometheus scrapes the runner and Grafana shows the dashboards. The health indicator checks a "task_queue" key that doesn\'t exist, so it always reports UP.', issues: ['DTS-14'] },
+  ] },
+  { id: 'shutdown', name: 'Graceful shutdown', steps: [
+    { n: ['g_shut'], e: [], text: 'On ContextClosedEvent the ThreadPoolTaskExecutor is shut down. The poller doesn\'t use that pool, so in-flight work isn\'t waited for.', issues: ['DTS-17'] },
+    { n: ['g_shut', 'x_redis'], e: ['e33'], text: 'KEYS lock:* and then DEL on every match, including locks held by other instances. That breaks multi-instance safety.', issues: ['DTS-07'] },
+  ] },
+];
+
+const redisKeys = [
+  ['task:{tenant}:{id}', 'STRING (JSON)', 'TaskRedisRepository', 'The task document: status, retries, payload, priority, delay'],
+  ['task:name:{tenant}:{name}', 'STRING', 'TaskRedisRepository', 'Name → id index, used by /tasks/dependencies'],
+  ['task:deps:{tenant}:{id}', 'SET', 'TaskRedisRepository', 'The ids this task depends on'],
+  ['delayed_tasks:{tenant}', 'ZSET (score = epoch s)', 'RedisDelayQueueService', 'Delay queue and retry queue'],
+  ['dlq:{tenant}', 'LIST', 'DeadLetterQueueService', 'Failed task JSON after maxRetries'],
+  ['lock:task:{id}', 'STRING + TTL', 'RedisLockService', 'Execution lock (30 s from poller, 60 s from DAG)'],
+  ['idempotency key', 'STRING + TTL 10 min', 'RedisIdempotencyRepository', 'Dedupe → existing task id'],
+];
+const modules = [
+  ['runner/', 'Spring Boot 3.4.5 · Java 17 · Maven', 'API, scheduler, retry, DAG engine, security, metrics'],
+  ['express-cron-client/', 'Node · Express · node-cron · axios', 'Demo producer: creates an order-fulfilment chain every 5 min'],
+  ['webhook-mock-server/', 'Node · Express', 'Receives and lists webhook notifications'],
+  ['infrastructure/', 'Docker Compose', 'Redis, Kafka + ZooKeeper, PostgreSQL, Prometheus, Grafana, ELK'],
+  ['docs/', 'Markdown · OpenAPI · draw.io', 'Design notes, API contracts, Redis schema, report sections'],
+  ['build.gradle (root)', 'Gradle · Javalin', 'Leftover from an earlier version, no sources (DTS-25)'],
+];
+
+/* ---------------- Issues ---------------- */
+const issues = [
+  { id: 'DTS-01', sev: 'critical', cat: 'Security', title: 'Login issues an ADMIN token to anyone — no password check',
+    where: [[R + 'controller/AuthController.java', 22], [R + 'controller/AuthController.java', 26]],
+    problem: 'POST /auth/login signs a JWT for whatever username, role and tenantId the caller sends. Sending {"username":"admin","role":"ADMIN"} gets full admin access.',
+    impact: 'Role-based access control and tenant separation are meaningless. Anyone who can reach the API can run DAGs for any tenant.',
+    fix: 'Check credentials with Spring\'s AuthenticationManager against a real user store (BCrypt hashes). Take the role and tenant from the stored user record, never from the request.',
+    steps: ['Add a users table or store with BCrypt password hashes, role and tenant', 'Authenticate via AuthenticationManager in /auth/login; return 401 on failure', 'Build the JWT claims from the stored user, ignoring role/tenantId in the body', 'Add tests: wrong password → 401, self-asserted role is ignored'],
+    todo: '// TODO(DTS-01): authenticate credentials; derive role + tenant from user store, not request body', nodes: ['c_auth', 'f_sec'] },
+  { id: 'DTS-02', sev: 'critical', cat: 'Security', title: '/tasks/** is public and the tenant comes from a header the client controls',
+    where: [[R + 'config/SecurityConfig.java', 27], [R + 'controller/TaskController.java', 34], [R + 'controller/TaskController.java', 53]],
+    problem: 'SecurityConfig allows every /tasks/** request without authentication ("TEMPORARY for testing"). The tenant is read from the X-Tenant-ID header or the request body, never from a verified token.',
+    impact: 'Any caller can create tasks, read any tenant\'s tasks by id and change any tenant\'s dependencies. Multi-tenancy can\'t be trusted.',
+    fix: 'Require authentication on /tasks/**. Resolve the tenant from the JWT\'s tenantId claim (for example with a TenantContext filter) and reject requests whose header or body tenant doesn\'t match.',
+    steps: ['Change /tasks/** to authenticated()', 'Add a TenantContext that reads tenantId from the JWT', 'Ignore or reject a header/body tenantId that doesn\'t match', 'Update express-cron-client to send the Bearer token on every call'],
+    todo: '// TODO(DTS-02): require auth on /tasks/**; tenantId must come from JWT claim', nodes: ['f_sec', 'c_task'] },
+  { id: 'DTS-03', sev: 'critical', cat: 'Correctness', title: 'Retries are silently lost: the poller never releases its 30 s lock',
+    where: [[R + 'scheduler/DelayQueuePoller.java', 52], [R + 'scheduler/DelayQueuePoller.java', 79], [R + 'util/RetryBackoffCalculator.java', 1]],
+    problem: 'The poller removes the id from the ZSET first, then takes lock:task:{id} with a 30 s TTL and never releases it. Retries are scheduled 2, 4, 8 and 16 s later. When a retry comes due the old lock still exists, so the poller logs "already locked" and moves on. The id has already been removed from the ZSET, so it is never picked up again.',
+    impact: 'Any task that fails once or twice ends up stuck in RETRYING. The retry/DLQ feature doesn\'t work for typical maxRetries values.',
+    fix: 'Claim and lock atomically, and release the lock in a finally block (checking ownership with a Lua compare-and-delete). Only remove from the ZSET once the claim succeeds, or claim with a single Lua script (ZRANGEBYSCORE + ZREM) so that only one instance wins.',
+    steps: ['Release the lock in finally, compare-and-delete with the stored token', 'Make acquireLock return the token; releaseLock(taskId, token)', 'Claim due ids atomically (Lua: ZRANGEBYSCORE LIMIT + ZREM)', 'If the lock is busy, put the task back in the ZSET instead of dropping it', 'Integration test: fail twice, then succeed → COMPLETED'],
+    todo: '// TODO(DTS-03): atomic claim + release lock in finally (owner-checked); never drop a task on lock contention', nodes: ['p_poll', 'l_lock', 'r_retry'] },
+  { id: 'DTS-04', sev: 'critical', cat: 'Correctness', title: 'Dependencies aren\'t enforced for normal tasks — they run before their parents',
+    where: [[R + 'service.impl/TaskServiceImpl.java', 104], [R + 'service.impl/TaskServiceImpl.java', 107], ['express-cron-client/services/taskService.js', 24]],
+    problem: 'A task runs as soon as it is submitted (delay 0) or as soon as its delay passes. Dependencies can only be added afterwards via /tasks/dependencies, and only POST /dag/run looks at them. The demo client creates CheckInventory → … → ShipOrder with delay 0, so all four run straight away in any order.',
+    impact: 'The headline "DAG-aware" behaviour only works through a manual admin call. Real workflows will run steps out of order.',
+    fix: 'Accept dependsOn in POST /tasks (or a whole-DAG submit endpoint). Hold tasks with unmet dependencies in a WAITING state. When a task completes, decrement its dependants\' remaining counts and enqueue those that reach zero.',
+    steps: ['Add dependsOn to TaskRequest and a WAITING status', 'Store a pending-count per task and a reverse index (task:dependents)', 'On COMPLETED, decrement dependants and enqueue the ready ones', 'On DLQ/FAILED, mark dependants BLOCKED/CANCELLED', 'Add POST /dags to submit a whole graph atomically'],
+    todo: '// TODO(DTS-04): event-driven DAG release — enqueue a task only when all parents are COMPLETED', nodes: ['s_task', 'c_cron'] },
+  { id: 'DTS-05', sev: 'high', cat: 'Correctness', title: 'The DAG executor re-sorts by priority, breaking topological order',
+    where: [[R + 'service/dag/DagExecutorService.java', 34]],
+    problem: 'After topologicalSort(), the list is sorted again by priority. A high-priority child comes before its parent, is skipped as "dependencies not met", and isn\'t revisited in the same pass.',
+    impact: 'A chain of N tasks can need up to N calls to /dag/run. The result depends on how priorities happen to be set.',
+    fix: 'Use Kahn\'s algorithm with a priority queue holding only the tasks that are ready, and keep releasing children as parents finish (or switch to the event-driven model in DTS-04).',
+    steps: ['Replace the two sorts with Kahn\'s algorithm + PriorityQueue of ready tasks', 'Keep looping until no tasks are left that can run', 'Unit test: a high-priority child with a low-priority parent'],
+    todo: '// TODO(DTS-05): Kahn\'s algorithm with priority among READY nodes only', nodes: ['s_dagexec', 'c_dag'] },
+  { id: 'DTS-06', sev: 'high', cat: 'Design', title: 'Two separate execution paths; the DAG path is simulated',
+    where: [[R + 'service/dag/TaskRunner.java', 38], [R + 'service/dag/TaskRunner.java', 41]],
+    problem: 'DAG tasks go through TaskRunner (sleep 300 ms, RETRYING used as "running", no retries/DLQ, no notification, no metrics). Queued tasks go through RetryHandler → TaskExecutor.',
+    impact: 'The same task behaves differently depending on how it was started. The metrics and webhooks miss every DAG run.',
+    fix: 'Send both paths through one pipeline: claim → RUNNING → TaskExecutor → COMPLETED / retry / DLQ → notify + metrics. Use the RUNNING status that already exists.',
+    steps: ['Make TaskRunner delegate to RetryHandler.handle()', 'Set status RUNNING at the start of execution', 'Delete the duplicated retry and DLQ logic'],
+    todo: '// TODO(DTS-06): delegate to RetryHandler/TaskExecutor — single execution pipeline', nodes: ['s_runner'] },
+  { id: 'DTS-07', sev: 'high', cat: 'Reliability', title: 'Shutdown deletes every lock in Redis, including other instances\' locks',
+    where: [[R + 'shutdown/GracefulShutdownHandler.java', 36]],
+    problem: 'On shutdown it runs KEYS lock:* and deletes all of them, not just the locks this instance holds.',
+    impact: 'Restarting one pod while others keep running lets the same task run twice — exactly what the lock exists to prevent.',
+    fix: 'Give every lock value an instanceId:token. Track the locks this instance holds and release only those, with compare-and-delete. Before releasing, wait for in-flight work to finish (awaitTermination).',
+    steps: ['Use instanceId:uuid as the lock value', 'Keep the locks held in a local set', 'On shutdown: stop polling → awaitTermination → release only own locks'],
+    todo: '// TODO(DTS-07): release only locks owned by this instance (compare-and-delete)', nodes: ['g_shut', 'l_lock'] },
+  { id: 'DTS-08', sev: 'high', cat: 'Missing feature', title: 'Tasks don\'t actually do anything — execution is simulated',
+    where: [[R + 'consumer/TaskExecutor.java', 89], [R + 'consumer/TaskExecutor.java', 105]],
+    problem: 'simulateTaskExecution() only throws an exception when payload.fail == true. There is no task type and no handler registry.',
+    impact: 'The scheduler can\'t run real work (HTTP calls, scripts, emails, queue messages).',
+    fix: 'Add a TaskHandler SPI: a `type` field on Task plus a Map<String, TaskHandler> of Spring beans (http, email, kafka, shell-in-sandbox), each with a timeout and a way to report its result.',
+    steps: ['Add `type` to TaskRequest/Task and validate it', 'Create the TaskHandler interface + registry bean', 'Implement an HttpTaskHandler (with timeouts) as the first handler', 'Enforce per-task timeoutSeconds'],
+    todo: '// TODO(DTS-08): dispatch to TaskHandler by task.type with timeout', nodes: ['e_exec'] },
+  { id: 'DTS-09', sev: 'high', cat: 'Security', title: 'Secrets hard-coded in source and config',
+    where: [[R + 'security/JWTUtil.java', 14], ['runner/src/main/resources/application.yaml', 8], ['runner/src/main/resources/application.yaml', 17]],
+    problem: 'The JWT signing key is a constant in JWTUtil. The DB and basic-auth passwords are in application.yaml, and the repository is public.',
+    impact: 'Anyone can forge valid JWTs offline with the published key.',
+    fix: 'Load the secrets from environment variables or a secrets manager through Spring profiles, then rotate the JWT key and the passwords.',
+    steps: ['Read jwt.secret from ${JWT_SECRET}', 'Move DB and basic-auth credentials to env vars or profiles', 'Rotate the key and passwords; add secret scanning in CI'],
+    todo: '// TODO(DTS-09): inject secret via @Value("${jwt.secret}") from env/secret manager', nodes: ['f_sec'] },
+  { id: 'DTS-10', sev: 'high', cat: 'Build & test', title: 'The test suite never runs — tests are outside Maven\'s source tree',
+    where: [['runner/test/java/com/distributedscheduler/', 1], ['runner/pom.xml', 1]],
+    problem: 'All 12 test classes are in runner/test/java, but Maven only compiles runner/src/test/java (there is no testSourceDirectory override). `mvn test` runs nothing, yet checklist item 2.6 is ticked.',
+    impact: 'There\'s no safety net, and the coverage claims in the report can\'t be backed up.',
+    fix: 'Move the folder with `git mv runner/test runner/src/test`, run `mvn test`, fix whatever fails, and run it in CI (DTS-22).',
+    steps: ['git mv runner/test runner/src/test', 'Run mvn test and fix the failures', 'Add Testcontainers for Redis-backed integration tests', 'Fail CI on test failures'],
+    todo: '# TODO(DTS-10): git mv runner/test runner/src/test', nodes: [] },
+  { id: 'DTS-11', sev: 'high', cat: 'Correctness', title: 'The poller only serves three hard-coded tenants',
+    where: [[R + 'scheduler/DelayQueuePoller.java', 30]],
+    problem: 'tenants = List.of("default", "clientA", "clientB"). Delayed tasks and retries for any other tenant are never polled.',
+    impact: 'Delayed tasks and retries for new customers are silently never run.',
+    fix: 'Keep a tenant registry (SADD tenants {t} when a task is created) and poll it, or use one global ZSET whose members encode the tenant.',
+    steps: ['SADD scheduler:tenants on task create', 'Poll SMEMBERS scheduler:tenants (or a global ZSET)', 'Add a metric for the number of active tenants'],
+    todo: '// TODO(DTS-11): load tenants from Redis registry instead of a hard-coded list', nodes: ['p_poll'] },
+  { id: 'DTS-12', sev: 'medium', cat: 'Build & test', title: 'Swagger UI dependency doesn\'t work with Spring Boot 3; version pins conflict',
+    where: [['runner/pom.xml', 60], ['runner/pom.xml', 73]],
+    problem: 'springdoc-openapi-ui 1.7.0 targets Spring Boot 2. Boot 3 needs springdoc-openapi-starter-webmvc-ui 2.x. hibernate-validator is pinned to 7.0.5 against Boot\'s managed 8.x, and starter-security and actuator are each declared twice.',
+    impact: 'There is no working /swagger-ui, and validation can fail at runtime because of the version conflict.',
+    fix: 'Switch to springdoc-openapi-starter-webmvc-ui 2.x, drop the explicit validator/jakarta versions, remove the duplicate dependencies, and run `mvn dependency:tree`.',
+    steps: ['Replace the springdoc artifact with the 2.x starter', 'Remove the pinned hibernate-validator and jakarta versions', 'Remove the duplicate starters', 'Check that /swagger-ui.html loads'],
+    todo: '<!-- TODO(DTS-12): springdoc-openapi-starter-webmvc-ui 2.x; drop pinned validator -->', nodes: [] },
+  { id: 'DTS-13', sev: 'medium', cat: 'Scalability', title: 'Redis KEYS is used on hot paths',
+    where: [[R + 'repository/TaskRedisRepository.java', 88], [R + 'repository/TaskRedisRepository.java', 137], [R + 'metrics/PrometheusMetricsCollector.java', 44]],
+    problem: 'Creating a task, running a DAG, every Prometheus scrape and shutdown all call KEYS, which scans the entire keyspace.',
+    impact: 'KEYS blocks Redis for every client while it runs. Latency grows linearly with the total number of tasks.',
+    fix: 'Keep index sets (tenant:{t}:tasks, tenant:{t}:deps) and use SMEMBERS/SSCAN. Use SCAN wherever a pattern match is unavoidable.',
+    steps: ['Maintain tenant task and dependency index sets', 'Replace the KEYS calls in the repository, metrics and shutdown', 'Load-test with 100k tasks'],
+    todo: '// TODO(DTS-13): replace KEYS with index set (SMEMBERS/SSCAN)', nodes: ['s_task', 's_dagexec', 'm_metrics', 'x_redis'] },
+  { id: 'DTS-14', sev: 'medium', cat: 'Observability', title: 'Health and queue metrics measure the wrong keys',
+    where: [[R + 'metrics/QueueHealthIndicator.java', 17], [R + 'metrics/PrometheusMetricsCollector.java', 44]],
+    problem: 'QueueHealthIndicator checks ZCARD of "task_queue", a key that never exists, so it always reports UP with size 0. The task_queue_size gauge counts every task:* key (tasks plus name and dependency indexes), not tasks waiting in the queue.',
+    impact: 'Dashboards and alerts give false comfort, and autoscaling can\'t use these numbers.',
+    fix: 'Report the sum of ZCARD delayed_tasks:{t} as queue depth, plus LLEN dlq:{t}, plus the age of the oldest due task.',
+    steps: ['Fix the health indicator\'s key', 'Add gauges: queue depth, DLQ size, oldest-due lag', 'Update the Grafana panels'],
+    todo: '// TODO(DTS-14): queue depth = Σ ZCARD delayed_tasks:{tenant}', nodes: ['m_metrics', 'c_act'] },
+  { id: 'DTS-15', sev: 'medium', cat: 'Security', title: 'JWT filter returns 500 on bad tokens and is registered twice',
+    where: [[R + 'security/JWTAuthenticationFilter.java', 42], [R + 'config/SecurityConfig.java', 1]],
+    problem: 'extractUsername() throws on an expired or invalid token and nothing catches it, so the client gets a 500. The filter is a @Component and is also created with `new` in SecurityConfig, so it probably runs twice. CustomUserDetailsService maps every non-admin name to "user".',
+    impact: 'Clients get confusing errors, every request does extra work, and identities are mixed up.',
+    fix: 'Catch JwtException and return 401. Inject the filter bean instead of calling `new` and exclude it from servlet auto-registration. Load users from the real store (DTS-01).',
+    steps: ['Wrap the token parsing in try/catch → 401', 'Inject JWTUtil and the UserDetailsService', 'Use FilterRegistrationBean#setEnabled(false) to stop double registration'],
+    todo: '// TODO(DTS-15): catch JwtException → 401; avoid double filter registration', nodes: ['f_sec'] },
+  { id: 'DTS-16', sev: 'medium', cat: 'Correctness', title: 'Idempotency checks and stores in two steps, so duplicates can slip through',
+    where: [[R + 'service/idempotency/RedisIdempotencyRepository.java', 40], [R + 'service/idempotency/RedisIdempotencyRepository.java', 46]],
+    problem: 'GET the key, create the task, then SET the key. Two identical requests that arrive together can both miss the key and both create a task.',
+    impact: 'Duplicate side effects such as double emails or double charges, which is exactly what idempotency is meant to stop.',
+    fix: 'Reserve the key first with SET NX (value "PENDING:{taskId}") and fill in the final value after the save. A loser gets back the winner\'s task id, or a 409 while it is still pending.',
+    steps: ['SET NX reservation before creating the task', 'Handle the PENDING state for concurrent callers', 'Concurrency test with parallel identical POSTs'],
+    todo: '// TODO(DTS-16): reserve idempotency key atomically with SET NX before create', nodes: ['s_idem'] },
+  { id: 'DTS-17', sev: 'medium', cat: 'Scalability', title: 'Tasks run on the HTTP thread or one scheduler thread; the worker pool is unused',
+    where: [[R + 'service.impl/TaskServiceImpl.java', 107], [R + 'service.impl/TaskServiceImpl.java', 111], [R + 'config/TaskExecutorConfig.java', 1]],
+    problem: 'Delay-0 tasks run synchronously inside POST /tasks, before the task is saved. The poller processes every tenant one task at a time on Spring\'s single scheduling thread. The ThreadPoolTaskExecutor bean is never used for tasks.',
+    impact: 'A slow task blocks the API response and every other tenant\'s queue. Throughput is capped at one task at a time per instance.',
+    fix: 'Always enqueue (score = now) and return 202. Let the poller claim tasks and submit them to the bounded worker pool, with backpressure when the pool is full.',
+    steps: ['Save first, then ZADD with score = now for immediate tasks', 'Submit claimed tasks to threadPoolTaskExecutor', 'Expose pool saturation as a metric'],
+    todo: '// TODO(DTS-17): persist then enqueue; execute on worker pool, not request thread', nodes: ['s_task', 'p_poll', 'g_shut'] },
+  { id: 'DTS-18', sev: 'medium', cat: 'Missing feature', title: 'Kafka and PostgreSQL are configured but not used; credentials don\'t match',
+    where: [['runner/pom.xml', 39], ['runner/pom.xml', 55], ['runner/src/main/resources/application.yaml', 6]],
+    problem: 'JPA, the Postgres driver and spring-kafka are on the classpath with no entities, producers or consumers. application.yaml points to tasksdb/postgres/password, but docker-compose creates schedulerdb/admin/secret.',
+    impact: 'Execution history is lost (it lives only in Redis), there are no events for analytics, the app may fail to start against the compose database, and the README overstates what the system does.',
+    fix: 'Either build checklist items 2.9 and 3.8 (a task_history table and a task-events topic) or disable the auto-configuration until then. Line the credentials up through profiles.',
+    steps: ['Fix the datasource to match compose (or use env vars)', 'TaskEntity + repository; write on every state change', 'Kafka producer for TASK_CREATED/STARTED/COMPLETED/FAILED/DLQ', 'Otherwise: exclude the JPA/Kafka auto-configuration'],
+    todo: '// TODO(DTS-18): publish TaskEvent to Kafka + persist history to Postgres on every transition', nodes: ['x_kafka', 'x_pg', 'x_redis'] },
+  { id: 'DTS-19', sev: 'low', cat: 'Missing feature', title: 'Priority is stored but ignored by the queue',
+    where: [[R + 'redis/RedisDelayQueueService.java', 1]],
+    problem: 'The ZSET score is only the due time, so priority makes no difference to queued tasks.',
+    impact: 'An urgent task waits behind a backlog of routine ones.',
+    fix: 'Use one ZSET per priority band, polled in order, or a combined score (due time with a priority offset). Add aging so low-priority tasks don\'t starve.',
+    steps: ['Choose priority bands (e.g. 0–9)', 'Poll the highest band first, with an aging rule', 'Test that low-priority tasks don\'t starve'],
+    todo: '// TODO(DTS-19): priority-aware claim order with aging', nodes: ['p_poll'] },
+  { id: 'DTS-20', sev: 'medium', cat: 'Missing feature', title: 'No API to list, cancel or replay tasks, or to inspect the DLQ',
+    where: [[R + 'controller/TaskController.java', 1], [R + 'dlq/DeadLetterQueueService.java', 1]],
+    problem: 'The only operations are create, get by id and add dependencies. Nothing lists tasks by status, cancels a task, or reads or replays DLQ entries.',
+    impact: 'Operators can\'t recover failed work without going into Redis by hand.',
+    fix: 'Add GET /tasks?status=&page=, DELETE /tasks/{id} (cancel), GET /dlq, POST /dlq/{id}/replay and DELETE /dlq/{id}, all scoped to the tenant.',
+    steps: ['Paginated list endpoint (needs DTS-13 indexes)', 'Cancel with a CANCELLED status + ZREM', 'DLQ list, replay and purge endpoints', 'Add them to openapi.yaml'],
+    todo: '// TODO(DTS-20): GET /dlq, POST /dlq/{id}/replay, GET /tasks?status=, DELETE /tasks/{id}', nodes: ['c_task', 'q_dlq'] },
+  { id: 'DTS-21', sev: 'medium', cat: 'Missing feature', title: 'No recurring (cron) jobs; the Job, Schedule and RetryPolicy models are unused',
+    where: [[R + 'model/Schedule.java', 1], [R + 'model/Job.java', 1], [R + 'model/RetryPolicy.java', 1], [R + 'util/RetryBackoffCalculator.java', 1]],
+    problem: 'The model classes exist but nothing uses them. Backoff is fixed at 2ⁿ seconds with no jitter, no cap and no per-task policy.',
+    impact: 'Repeating schedules ("every night at 02:00") need an outside cron job such as the Express client. Retries from many tasks can all fire at the same moment.',
+    fix: 'Wire Schedule (a cron expression using Spring\'s CronExpression) to compute the next run after each completion. Apply RetryPolicy (base, multiplier, max delay, jitter, maxAttempts) for each task.',
+    steps: ['POST /jobs with a cron schedule → next-run ZADD', 'After a run, compute the next fire time', 'Backoff with full jitter + cap from RetryPolicy', 'Misfire policy (skip / catch-up)'],
+    todo: '// TODO(DTS-21): cron scheduling via CronExpression; RetryPolicy with jitter + cap', nodes: ['r_retry'] },
+  { id: 'DTS-22', sev: 'medium', cat: 'DevOps', title: 'No Dockerfile, Kubernetes manifests or CI pipeline',
+    where: [['infrastructure/docker-compose.yml', 1], ['Project Check List.md', 1]],
+    problem: 'docker-compose runs only the infrastructure, not the runner itself. There is no Dockerfile, no Kubernetes YAML (the README promises Kubernetes), and no .github/workflows. Checklist items 5.1–5.3 are still open.',
+    impact: 'Builds can\'t be reproduced, there\'s no automated quality gate, and running several instances (checklist 4.3) can\'t be demonstrated.',
+    fix: 'Write a multi-stage Dockerfile for the runner and add it to compose with healthchecks. Add K8s Deployment, Service, ConfigMap and Secret plus an HPA, and a GitHub Actions workflow (build, test, image push).',
+    steps: ['runner/Dockerfile (multi-stage, non-root)', 'Add runner + the Node services to compose', 'k8s/ manifests + HPA', '.github/workflows/ci.yml'],
+    todo: '# TODO(DTS-22): add runner/Dockerfile, k8s/, .github/workflows/ci.yml', nodes: [] },
+  { id: 'DTS-23', sev: 'low', cat: 'Reliability', title: 'Webhooks have no timeout, retry or signature; email is a stub',
+    where: [[R + 'notification/NotificationService.java', 16], [R + 'notification/NotificationService.java', 58]],
+    problem: 'The RestTemplate has no timeouts. A failed delivery is only logged. Payloads aren\'t signed. Email just logs "not yet implemented".',
+    impact: 'A slow receiver stalls task execution, notifications get lost, and receivers can\'t verify where a payload came from.',
+    fix: 'Configure connect and read timeouts, send asynchronously with its own retry queue, sign payloads with HMAC-SHA256 (X-Signature), and add an email provider adapter.',
+    steps: ['RestTemplateBuilder with 2 s / 5 s timeouts', 'Async delivery + retry queue', 'HMAC signature header', 'Email adapter (SMTP or a provider)'],
+    todo: '// TODO(DTS-23): timeouts + async retries + HMAC signature for webhooks', nodes: ['n_notify'] },
+  { id: 'DTS-24', sev: 'low', cat: 'Observability', title: 'Trace ids aren\'t passed along; some logs bypass the logger',
+    where: [[R + 'logging/LoggingFilter.java', 32], [R + 'retry/RetryHandler.java', 47]],
+    problem: 'A new traceId is created on every request, ignoring any incoming X-Correlation-ID. It isn\'t stored with the task, so poller and retry logs can\'t be linked to the original request. TaskRunner and RedisDelayQueueService use System.out. One log line in RetryHandler has a {} placeholder with no argument.',
+    impact: 'A task can\'t be followed end-to-end in Kibana.',
+    fix: 'Accept or generate X-Correlation-ID, store it on the Task, and restore it into the MDC whenever the task runs. Replace System.out with SLF4J, or adopt OpenTelemetry.',
+    steps: ['Read and echo the X-Correlation-ID header', 'Save traceId on the Task and restore it in the poller', 'Replace System.out.println', 'Optional: OpenTelemetry tracing'],
+    todo: '// TODO(DTS-24): propagate correlationId into MDC for async execution', nodes: ['f_log'] },
+  { id: 'DTS-25', sev: 'low', cat: 'Code health', title: 'Dead code and leftovers',
+    where: [['build.gradle', 1], [R + 'redis/RedisTaskStore.java', 1], [R + 'service/dag/DAGValidationService.java', 1], ['docs/README.md', 1]],
+    problem: 'The root Gradle build (Javalin) has no sources. RedisTaskStore is injected but never used, and it serialises tasks differently from TaskRedisRepository. DAGValidationService is never called. docs/README.md and docs/models/job-model.md are empty. Large blocks of code are commented out.',
+    impact: 'Confusing for reviewers and anyone new to the code. Two serialisation formats are a trap waiting to happen.',
+    fix: 'Delete the unused classes and the root Gradle files (or turn them into a real multi-module build), fill in or remove the empty docs, and clear out the commented-out blocks.',
+    steps: ['Remove the root Gradle files or wire them up', 'Delete RedisTaskStore; use DAGValidationService or delete it', 'Fill in docs/README.md'],
+    todo: '// TODO(DTS-25): remove unused RedisTaskStore / root Gradle build', nodes: ['s_dagutil'] },
+  { id: 'DTS-26', sev: 'low', cat: 'Missing feature', title: 'Planned features not started: rate limits, pause/resume, labels, config profiles',
+    where: [['Project Check List.md', 1]],
+    problem: 'Checklist items 4.3–4.7 (horizontal-scaling test, token-bucket rate limiting, pause/resume of workers, SSM/YAML profiles, job versioning and labels) are open.',
+    impact: 'There\'s no protection against a noisy tenant and no operational controls.',
+    fix: 'Token bucket per tenant (Redis + Lua), a pause flag checked before claiming, Spring profiles for dev/stage/prod, and labels/tags on tasks with filtering.',
+    steps: ['Per-tenant token bucket at submit and claim', 'scheduler:paused flag + admin endpoint', 'application-{profile}.yaml', 'Labels on Task + list filtering'],
+    todo: '// TODO(DTS-26): per-tenant rate limit + pause/resume flag', nodes: [] },
+];
+
+/* ---------------- Use cases ---------------- */
+const usecases = {
+  IT: { blurb: 'Internal engineering and operations automation', items: [
+    { t: 'CI/CD release pipeline', d: 'Promote a build through gated stages, retrying flaky steps and posting each result to chat by webhook.', chain: ['Build', 'Unit tests', 'Security scan', 'Deploy staging', 'Smoke test', 'Promote prod'], f: ['DAG', 'Retries', 'Webhooks', 'RBAC'], needs: ['DTS-04', 'DTS-05', 'DTS-08'] },
+    { t: 'Nightly backups & DB maintenance', d: 'Snapshot, verify and upload databases each night, then prune old copies. A failure goes to the DLQ for the on-call engineer.', chain: ['Snapshot', 'Verify checksum', 'Upload to object store', 'Prune > 30 days'], f: ['Cron', 'DLQ', 'Alerts'], needs: ['DTS-21', 'DTS-08', 'DTS-20'] },
+    { t: 'Data / ETL pipelines', d: 'Team-level ingestion jobs, with each team as a tenant and dependency-aware transforms feeding dashboards.', chain: ['Extract', 'Validate', 'Transform', 'Load warehouse', 'Refresh BI'], f: ['DAG', 'Multi-tenant', 'Priority'], needs: ['DTS-04', 'DTS-11', 'DTS-19'] },
+    { t: 'Incident runbook automation', d: 'An alert webhook starts a runbook: collect diagnostics, try a safe restart, check health, then escalate if it\'s still failing.', chain: ['Collect logs', 'Restart pod', 'Health check', 'Escalate'], f: ['Immediate tasks', 'Retries', 'Webhooks'], needs: ['DTS-08', 'DTS-17'] },
+    { t: 'Certificate & secret rotation', d: 'Renew certificates a set time before they expire, roll them out, and confirm, with reminders by delayed task.', chain: ['Renew cert', 'Distribute', 'Reload services', 'Verify TLS'], f: ['Delayed tasks', 'Cron', 'Idempotency'], needs: ['DTS-21', 'DTS-03'] },
+  ] },
+  B2B: { blurb: 'Multi-tenant SaaS and business integrations', items: [
+    { t: 'Reliable webhook delivery platform', d: 'Deliver events to customers\' endpoints with backoff, a DLQ and replay. This is close to what the code does today.', chain: ['Event received', 'Sign payload', 'Deliver', 'Retry w/ backoff', 'DLQ + replay'], f: ['Retries', 'DLQ', 'Tenant isolation', 'Idempotency'], needs: ['DTS-03', 'DTS-20', 'DTS-23', 'DTS-02'] },
+    { t: 'Month-end billing & invoicing', d: 'For each customer: meter usage, rate it, generate and email the invoice, then sync it to the ERP, all within that tenant\'s limits.', chain: ['Aggregate usage', 'Rate', 'Generate PDF', 'Email invoice', 'Sync ERP'], f: ['Cron', 'DAG', 'Rate limits'], needs: ['DTS-21', 'DTS-04', 'DTS-26'] },
+    { t: 'Supplier / ERP synchronisation (ShopSync)', d: 'Retail operations: push purchase orders, wait for supplier acknowledgement, update stock, reconcile invoices. Delays and retries absorb flaky networks.', chain: ['Create PO', 'Notify supplier', 'Await ack (delay)', 'Update stock', 'Reconcile'], f: ['Delayed tasks', 'Retries', 'Webhooks'], needs: ['DTS-03', 'DTS-04'] },
+    { t: 'KYC / document processing for fintech clients', d: 'For each client: OCR the document, validate it, check sanctions, score the risk, and notify the case system, with a full audit trail.', chain: ['OCR', 'Validate fields', 'Sanctions check', 'Risk score', 'Notify case mgmt'], f: ['DAG', 'Audit history', 'RBAC'], needs: ['DTS-18', 'DTS-01', 'DTS-02'] },
+    { t: 'Scheduled report generation', d: 'Customers schedule exports (daily, weekly) that are generated, stored and delivered to them, with fair scheduling across tenants.', chain: ['Query data', 'Render report', 'Store', 'Deliver link'], f: ['Cron', 'Priority', 'Multi-tenant'], needs: ['DTS-21', 'DTS-11', 'DTS-19'] },
+  ] },
+  B2C: { blurb: 'Consumer-facing product workflows', items: [
+    { t: 'E-commerce order fulfilment', d: 'The flow the demo client already models: each step waits for the one before it, and the customer is notified when it ships.', chain: ['Check inventory', 'Confirm payment', 'Package', 'Ship', 'Notify customer'], f: ['DAG', 'Retries', 'Webhooks'], needs: ['DTS-04', 'DTS-08'] },
+    { t: 'Reminders & re-engagement', d: 'Abandoned-cart nudges, subscription-renewal notices and appointment reminders, each a delayed task that can be cancelled.', chain: ['User event', 'Wait N hours', 'Check still relevant', 'Send push/email'], f: ['Delayed tasks', 'Cancel', 'Idempotency'], needs: ['DTS-20', 'DTS-11', 'DTS-16'] },
+    { t: 'Media processing', d: 'After an upload: transcode to several resolutions, create thumbnails, scan content, then publish.', chain: ['Upload', 'Transcode', 'Thumbnails', 'Moderation scan', 'Publish'], f: ['DAG', 'Worker pool', 'Priority'], needs: ['DTS-04', 'DTS-17', 'DTS-08'] },
+    { t: 'Food delivery / ride timeouts', d: 'Automatically cancel an order no restaurant accepts within N minutes, re-try driver assignment, and send refunds to a payment service.', chain: ['Order placed', 'Await accept (timeout)', 'Assign driver (retry)', 'Cancel / notify'], f: ['Delayed tasks', 'Retries', 'Cancel'], needs: ['DTS-03', 'DTS-20'] },
+    { t: 'EdTech course workflows', d: 'Release lessons on a schedule, grade assignments in the background, and issue certificates once every module is complete.', chain: ['Release module', 'Grade submissions', 'All modules done?', 'Issue certificate'], f: ['Cron', 'DAG', 'Webhooks'], needs: ['DTS-21', 'DTS-04'] },
+  ] },
+};
+
+/* ---------------- AI / ML ---------------- */
+const ai = [
+  { t: 'Anomaly detection on queue & failure metrics', phase: 1, value: 'High', effort: 'Low',
+    p: 'Spot sudden jumps in failure rate, queue depth or latency for each tenant before customers do.',
+    how: 'Seasonal baselines (EWMA / STL) and Isolation Forest on the Prometheus series, sending alerts through Grafana or Alertmanager.',
+    data: 'Existing Micrometer metrics (once DTS-14 is fixed): queue depth, failures, duration by type.',
+    hook: 'Outside the runner: a job that reads Prometheus. No code changes in the runner.', pre: ['DTS-14'] },
+  { t: 'LLM-assisted DLQ triage', phase: 1, value: 'High', effort: 'Low–Med',
+    p: 'Operators have to read raw stack traces for every DLQ entry.',
+    how: 'When a task reaches the DLQ, an LLM summarises the error and the last logs, groups similar failures (using embeddings), and suggests "replay / fix input / escalate". A person approves any replay.',
+    data: 'DLQ task JSON, error messages, retry history, correlated logs (DTS-24).',
+    hook: 'DeadLetterQueueService.pushToDLQ() → async enrichment; shown by GET /dlq (DTS-20).', pre: ['DTS-20', 'DTS-24'] },
+  { t: 'Failure prediction & pre-emptive routing', phase: 2, value: 'High', effort: 'Med',
+    p: 'Predict which tasks are likely to fail before they run.',
+    how: 'Gradient-boosted classifier (XGBoost/LightGBM; start with logistic regression) on task type, tenant, payload size, hour, target endpoint and its recent failure rate. A high-risk task gets extra validation, a safer handler or isolation.',
+    data: 'Execution history stored in Postgres or as Kafka events (DTS-18).',
+    hook: 'Before RetryHandler.handle(): score → decide. Store the score on the task.', pre: ['DTS-18', 'DTS-08'] },
+  { t: 'Adaptive retry policy', phase: 2, value: 'High', effort: 'Med',
+    p: 'A fixed 2ⁿ backoff wastes retries on permanent errors and backs off too little after outages.',
+    how: 'First classify errors as transient or permanent (rules plus a small classifier, or an LLM for free-text errors). Then a contextual bandit picks the backoff and maximum attempts for each task type and endpoint, aiming for success at the lowest cost.',
+    data: 'Retry attempts, error codes, time to success.',
+    hook: 'Replace RetryBackoffCalculator with a RetryPolicyAdvisor bean (keep the deterministic fallback).', pre: ['DTS-03', 'DTS-21', 'DTS-18'] },
+  { t: 'Duration / ETA prediction & SLA alerts', phase: 2, value: 'Med', effort: 'Low–Med',
+    p: 'Nobody knows when a DAG will finish or which step is the bottleneck.',
+    how: 'Regression (quantile GBM) predicts each task\'s duration. Running it along the DAG\'s critical path gives an ETA. Alert when the 90th-percentile ETA would miss the SLA.',
+    data: 'task_execution_duration_sec history broken down by type and payload features.',
+    hook: 'DagExecutorService / the event-driven DAG release (DTS-04); expose the ETA on GET /tasks/{id}.', pre: ['DTS-04', 'DTS-18'] },
+  { t: 'Smart prioritisation & fair scheduling', phase: 3, value: 'Med', effort: 'Med',
+    p: 'Static priorities let noisy tenants crowd out others and important work go hungry.',
+    how: 'A learned priority score (business value, deadline, predicted duration) combined with weighted fair queuing across tenants. Start with heuristics, then learn the weights.',
+    data: 'Tenant tier, SLA, wait time, outcomes.',
+    hook: 'The claim step in DelayQueuePoller (DTS-19 priority-aware claiming).', pre: ['DTS-19', 'DTS-26'] },
+  { t: 'Predictive autoscaling of workers', phase: 3, value: 'Med', effort: 'Med',
+    p: 'Scaling only reacts after the queue has already grown.',
+    how: 'Forecast arrivals (Prophet / SARIMA / LightGBM on lag features) and scale ahead of time through KEDA or an HPA external metric.',
+    data: 'Submission rate per tenant per minute, queue depth.',
+    hook: 'Kubernetes layer (DTS-22) plus a metrics exporter. The runner must be safe to run as several instances (DTS-03, DTS-07).', pre: ['DTS-22', 'DTS-07', 'DTS-14'] },
+  { t: 'Natural-language workflow authoring', phase: 3, value: 'Med', effort: 'Med',
+    p: 'Writing task and DAG JSON by hand is slow for people who aren\'t engineers.',
+    how: 'An LLM turns "every night extract orders, then build the report, then email finance" into DAG JSON with structured output. It is checked by DAGValidationService (cycles), schema validation and a dry run before a person approves it.',
+    data: 'The task-type catalogue (DTS-08), JSON schema from openapi.yaml.',
+    hook: 'A new POST /dags/draft endpoint → validate → preview → submit.', pre: ['DTS-04', 'DTS-08', 'DTS-21'] },
+  { t: 'Natural-language ops queries', phase: 3, value: 'Low–Med', effort: 'Low',
+    p: '"What failed for clientA in the last hour, and why?" currently needs Redis CLI skills.',
+    how: 'An LLM translates the question into a safe, read-only query over the task_history table (allow-listed SQL views) and summarises the result.',
+    data: 'The Postgres history (DTS-18).', hook: 'An admin-only endpoint or chat integration; read-only database role.', pre: ['DTS-18', 'DTS-01'] },
+];
+const phases = [
+  { n: 'Phase 0 · Data foundation', items: ['Persist task history to Postgres (DTS-18)', 'Publish task events to Kafka', 'Fix the metrics and health checks (DTS-14)', 'Correlation id on every task (DTS-24)'] },
+  { n: 'Phase 1 · Quick wins', items: ['Metric anomaly detection', 'LLM-assisted DLQ triage (human approval)'] },
+  { n: 'Phase 2 · Predictive', items: ['Failure prediction', 'Adaptive retry policy', 'Duration / ETA + SLA alerts'] },
+  { n: 'Phase 3 · Autonomous assist', items: ['Fair-share smart prioritisation', 'Predictive autoscaling', 'NL workflow authoring & ops queries'] },
+];
+
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const NS = 'http://www.w3.org/2000/svg';
+const svgEl = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const issueById = Object.fromEntries(issues.map(i => [i.id, i]));
+const nodeById = Object.fromEntries(nodes.map(n => [n.id, n]));
+const SEV_ORDER = ['critical', 'high', 'medium', 'low'];
+const sevPill = s => `<span class="pill sev ${s}">${s}</span>`;
+const issueLink = id => `<span class="issue-link" data-issue="${id}" title="${esc(issueById[id] ? issueById[id].title : '')}">${id}</span>`;
+
+/* =====================================================================
+   TABS
+   ===================================================================== */
+function showTab(name, focusIssue) {
+  $$('nav.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+  $$('main > section').forEach(s => s.hidden = s.id !== 'tab-' + name);
+  if (history.replaceState) history.replaceState(null, '', '#' + name);
+  if (focusIssue) {
+    const det = document.getElementById('issue-' + focusIssue);
+    if (!det) { resetIssueFilters(); renderIssues(); }
+    const d2 = document.getElementById('issue-' + focusIssue);
+    if (d2) { d2.open = true; d2.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  } else window.scrollTo({ top: 0 });
+}
+$$('nav.tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+document.addEventListener('click', e => {
+  const l = e.target.closest('.issue-link');
+  if (l) { e.preventDefault(); showTab('issues', l.dataset.issue); }
+});
+
+/* =====================================================================
+   STATS
+   ===================================================================== */
+function renderStats() {
+  const c = s => issues.filter(i => i.sev === s).length;
+  const ucCount = Object.values(usecases).reduce((a, g) => a + g.items.length, 0);
+  $('#stats').innerHTML = [
+    [nodes.length, 'components mapped'],
+    [issues.length, 'issues & gaps'],
+    [c('critical'), 'critical'],
+    [c('high'), 'high'],
+    [ucCount, 'use cases'],
+    [ai.length, 'AI/ML ideas'],
+  ].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+}
+
+/* =====================================================================
+   DIAGRAM
+   ===================================================================== */
+const svg = $('#svg');
+let selected = null, activeFlow = null, stepIdx = 0, playTimer = null;
+
+function drawDiagram() {
+  svg.innerHTML = '';
+  const defs = svgEl('defs', {}, svg);
+  [['arrow', 'var(--edge)'], ['arrowOn', 'var(--edge-on)']].forEach(([id, col]) => {
+    const m = svgEl('marker', { id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, defs);
+    svgEl('path', { d: 'M0,0 L10,5 L0,10 z', fill: col }, m);
+  });
+  const gG = svgEl('g', {}, svg);
+  groups.forEach(g => {
+    const gg = svgEl('g', { class: 'grp' }, gG);
+    svgEl('rect', { x: g.x, y: g.y, width: g.w, height: g.h, rx: 14 }, gg);
+    svgEl('text', { x: g.x + 14, y: g.y + 22 }, gg).textContent = g.label;
+  });
+  const gE = svgEl('g', {}, svg);
+  edges.forEach(e => {
+    const g = svgEl('g', { class: 'edge', 'data-id': e.id }, gE);
+    const d = e.pts.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ');
+    svgEl('path', { d, 'marker-end': 'url(#arrow)' }, g);
+    if (e.label) {
+      const t = svgEl('text', { x: e.label.x, y: e.label.y, 'text-anchor': e.label.anchor || 'middle' }, g);
+      if (e.label.rot) t.setAttribute('transform', `rotate(${e.label.rot} ${e.label.x} ${e.label.y})`);
+      t.textContent = e.label.text;
+    }
+    const tt = svgEl('title', {}, g); tt.textContent = `${nodeById[e.from].t} → ${nodeById[e.to].t}`;
+  });
+  const gN = svgEl('g', {}, svg);
+  nodes.forEach(n => {
+    const w = n.w || W, h = n.h || H;
+    const g = svgEl('g', { class: 'node ' + n.kind, 'data-id': n.id, tabindex: 0, role: 'button', 'aria-label': n.t }, gN);
+    svgEl('rect', { class: 'box', x: n.x, y: n.y, width: w, height: h, rx: 9 }, g);
+    svgEl('text', { class: 't', x: n.x + 12, y: n.y + 23 }, g).textContent = n.t;
+    svgEl('text', { class: 's', x: n.x + 12, y: n.y + 41 }, g).textContent = n.s;
+    if (n.keys) n.keys.forEach((k, i) => { svgEl('text', { class: 'k', x: n.x + 12, y: n.y + 72 + i * 25 }, g).textContent = k; });
+    const list = n.issues || [];
+    if (list.length) {
+      const crit = list.some(id => issueById[id] && issueById[id].sev === 'critical');
+      const b = svgEl('g', { class: 'badge' }, g);
+      svgEl('circle', { cx: n.x + w - 4, cy: n.y + 4, r: 10, fill: crit ? 'var(--crit)' : 'var(--high)' }, b);
+      svgEl('text', { x: n.x + w - 4, y: n.y + 7.5, 'text-anchor': 'middle' }, b).textContent = list.length;
+    }
+    g.addEventListener('click', () => selectNode(n.id));
+    g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); selectNode(n.id); } });
+  });
+  svgEl('g', { id: 'stepnums' }, svg);
+}
+
+function selectNode(id) {
+  selected = id;
+  $$('#svg .node').forEach(g => g.classList.toggle('sel', g.dataset.id === id));
+  if (activeFlow) stopFlow(false);
+  renderSide();
+}
+
+function renderSide() {
+  const side = $('#side');
+  if (activeFlow) {
+    const f = flows.find(x => x.id === activeFlow);
+    side.innerHTML = `<h3>${esc(f.name)}</h3>
+      <div class="toolbar" style="margin-top:8px">
+        <button class="btn" id="prevStep">← Prev</button>
+        <button class="btn primary" id="playStep">${playTimer ? 'Pause' : 'Play'}</button>
+        <button class="btn" id="nextStep">Next →</button>
+        <button class="btn" id="exitFlow">Exit</button>
+      </div>
+      <ol class="steps">${f.steps.map((s, i) => `<li data-i="${i}" class="${i === stepIdx ? 'cur' : ''}">${esc(s.text)}${s.issues ? '<br><span class="muted" style="font-size:12px">Related: ' + s.issues.map(issueLink).join(', ') + '</span>' : ''}</li>`).join('')}</ol>`;
+    $('#prevStep').onclick = () => goStep(stepIdx - 1);
+    $('#nextStep').onclick = () => goStep(stepIdx + 1);
+    $('#playStep').onclick = togglePlay;
+    $('#exitFlow').onclick = () => stopFlow(true);
+    $$('.steps li', side).forEach(li => li.addEventListener('click', e => { if (!e.target.closest('.issue-link')) goStep(+li.dataset.i); }));
+    return;
+  }
+  if (!selected) {
+    side.innerHTML = `<h3>How to use this diagram</h3>
+      <p class="muted">Click a component to see its role, source files and the issues that affect it. Choose a flow above to walk through what happens in order, with the problems found at each step.</p>
+      <dl>
+        <dt>At a glance</dt>
+        <dd><ul>
+          <li>One Spring Boot service is both the API and the scheduler.</li>
+          <li>Redis is the only store: tasks, delay ZSETs, DLQ lists, locks, idempotency keys.</li>
+          <li>Two execution paths: the <b>delay-queue poller</b> (with retries and DLQ) and an admin-triggered <b>DAG pass</b>.</li>
+          <li>Kafka and PostgreSQL run in compose but aren't wired up yet.</li>
+        </ul></dd>
+        <dt>Most urgent</dt>
+        <dd><ul>${issues.filter(i => i.sev === 'critical').map(i => `<li>${issueLink(i.id)} — ${esc(i.title)}</li>`).join('')}</ul></dd>
+      </dl>`;
+    return;
+  }
+  const n = nodeById[selected];
+  const list = n.issues || [];
+  const inFlows = flows.filter(f => f.steps.some(s => s.n.includes(n.id)));
+  side.innerHTML = `<h3>${esc(n.t)}</h3><div class="muted" style="font-size:12.5px">${esc(n.s)}</div>
+    <dl>
+      <dt>Role</dt><dd>${esc(n.role)}</dd>
+      ${n.files && n.files.length ? `<dt>Source</dt><dd><ul>${n.files.map(f => `<li><code>${esc(f.replace(R, 'runner/…/'))}</code></li>`).join('')}</ul></dd>` : ''}
+      ${n.keys ? `<dt>Keys</dt><dd><ul>${n.keys.map(k => `<li><code>${esc(k.replace(/\s{2,}/g, ' — '))}</code></li>`).join('')}</ul></dd>` : ''}
+      <dt>Issues (${list.length})</dt>
+      <dd>${list.length ? `<ul>${list.map(id => `<li>${sevPill(issueById[id].sev)} ${issueLink(id)} ${esc(issueById[id].title)}</li>`).join('')}</ul>` : '<span class="muted">None recorded.</span>'}</dd>
+      ${inFlows.length ? `<dt>Appears in flows</dt><dd>${inFlows.map(f => `<button class="btn" data-flow="${f.id}" style="margin:2px 4px 2px 0">${esc(f.name)}</button>`).join('')}</dd>` : ''}
+    </dl>`;
+  $$('[data-flow]', side).forEach(b => b.addEventListener('click', () => startFlow(b.dataset.flow)));
+}
+
+function renderFlowBar() {
+  const bar = $('#flowbar');
+  flows.forEach(f => {
+    const b = document.createElement('button');
+    b.className = 'btn'; b.textContent = f.name; b.dataset.f = f.id; b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => activeFlow === f.id ? stopFlow(true) : startFlow(f.id));
+    bar.appendChild(b);
+  });
+}
+
+function startFlow(id) {
+  activeFlow = id; stepIdx = 0; selected = null;
+  $$('#svg .node').forEach(g => g.classList.remove('sel'));
+  $$('#flowbar button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === id)));
+  svg.classList.add('flowing');
+  applyStep(); renderSide();
+}
+function stopFlow(rerender) {
+  activeFlow = null; clearInterval(playTimer); playTimer = null;
+  svg.classList.remove('flowing');
+  $$('#svg .node, #svg .edge').forEach(g => g.classList.remove('on', 'cur'));
+  $('#stepnums').innerHTML = '';
+  $$('#svg .edge path').forEach(p => p.setAttribute('marker-end', 'url(#arrow)'));
+  $$('#flowbar button').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  if (rerender) renderSide();
+}
+function goStep(i) {
+  const f = flows.find(x => x.id === activeFlow);
+  stepIdx = Math.max(0, Math.min(f.steps.length - 1, i));
+  applyStep(); renderSide();
+}
+function togglePlay() {
+  if (playTimer) { clearInterval(playTimer); playTimer = null; renderSide(); return; }
+  const f = flows.find(x => x.id === activeFlow);
+  if (stepIdx >= f.steps.length - 1) stepIdx = -1;
+  playTimer = setInterval(() => {
+    const ff = flows.find(x => x.id === activeFlow);
+    if (!ff || stepIdx >= ff.steps.length - 1) { clearInterval(playTimer); playTimer = null; renderSide(); return; }
+    goStep(stepIdx + 1);
+  }, 2600);
+  goStep(stepIdx + 1);
+}
+function applyStep() {
+  const f = flows.find(x => x.id === activeFlow);
+  const onN = new Set(), onE = new Set();
+  f.steps.slice(0, stepIdx + 1).forEach(s => { s.n.forEach(x => onN.add(x)); s.e.forEach(x => onE.add(x)); });
+  const cur = f.steps[stepIdx];
+  $$('#svg .node').forEach(g => { g.classList.toggle('on', onN.has(g.dataset.id)); g.classList.toggle('cur', cur.n.includes(g.dataset.id)); });
+  $$('#svg .edge').forEach(g => {
+    const on = onE.has(g.dataset.id);
+    g.classList.toggle('on', on); g.classList.toggle('cur', cur.e.includes(g.dataset.id));
+    $('path', g).setAttribute('marker-end', on ? 'url(#arrowOn)' : 'url(#arrow)');
+  });
+  // step number badges on the first node of each step
+  const sn = $('#stepnums'); sn.innerHTML = '';
+  const placed = {};
+  f.steps.slice(0, stepIdx + 1).forEach((s, i) => {
+    const target = s.n[s.n.length - 1]; const n = nodeById[target];
+    const off = (placed[target] = (placed[target] || 0) + 1) - 1;
+    const g = svgEl('g', { class: 'stepnum' }, sn);
+    const cx = n.x + 4 + off * 20, cy = n.y + (n.h || H) - 2;
+    svgEl('circle', { cx, cy, r: 9 }, g);
+    svgEl('text', { x: cx, y: cy + 3.5, 'text-anchor': 'middle' }, g).textContent = i + 1;
+  });
+}
+
+function renderTables() {
+  $('#redisTable').innerHTML = redisKeys.map(r => `<tr><td><code>${esc(r[0])}</code></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('');
+  $('#moduleTable').innerHTML = modules.map(r => `<tr><td><code>${esc(r[0])}</code></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+}
+
+/* =====================================================================
+   ISSUES (with persisted fix placeholders)
+   ===================================================================== */
+const STORE_KEY = 'dts-issue-tracker-v1';
+let store = {};
+try { store = JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (e) { store = {}; }
+const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) { /* storage unavailable */ } };
+const st = id => (store[id] = store[id] || { status: 'open', owner: '', target: '', notes: '', checks: {} });
+const STATUS = { open: 'Open', inprog: 'In progress', fixed: 'Fixed', wont: "Won't fix" };
+const NO_MARKER = new Set(['DTS-26']);
+const filt = { sev: new Set(SEV_ORDER), cat: 'All', q: '', status: 'all' };
+function resetIssueFilters() { filt.sev = new Set(SEV_ORDER); filt.cat = 'All'; filt.q = ''; filt.status = 'all'; renderIssueFilters(); }
+
+function renderSevSummary() {
+  const total = issues.length;
+  const bar = SEV_ORDER.map(s => { const c = issues.filter(i => i.sev === s).length; return `<span style="width:${c / total * 100}%;background:var(--${s === 'critical' ? 'crit' : s === 'medium' ? 'med' : s})" title="${s}: ${c}"></span>`; }).join('');
+  const done = issues.filter(i => st(i.id).status === 'fixed').length;
+  $('#sevSummary').innerHTML = `<div class="sevbar">${bar}</div>
+    <div class="muted" style="font-size:12.5px;color:var(--muted)">${SEV_ORDER.map(s => `${issues.filter(i => i.sev === s).length} ${s}`).join(' · ')} — <b>${done}/${total}</b> marked fixed in this browser</div>`;
+}
+
+function renderIssueFilters() {
+  const cats = ['All', ...new Set(issues.map(i => i.cat))];
+  $('#issueFilters').innerHTML = `
+    ${SEV_ORDER.map(s => `<button class="btn" data-sev="${s}" aria-pressed="${filt.sev.has(s)}">${s}</button>`).join('')}
+    <select class="btn" id="catSel" aria-label="Category">${cats.map(c => `<option ${c === filt.cat ? 'selected' : ''}>${c}</option>`).join('')}</select>
+    <select class="btn" id="stSel" aria-label="Status"><option value="all">Any status</option>${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${filt.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+    <input type="search" id="q" placeholder="Search issues, files, fixes…" value="${esc(filt.q)}">
+    <span style="flex:1"></span>
+    <button class="btn" id="expandAll">Expand all</button>
+    <button class="btn primary" id="exportMd">Export Markdown</button>`;
+  $$('[data-sev]').forEach(b => b.onclick = () => { filt.sev.has(b.dataset.sev) ? filt.sev.delete(b.dataset.sev) : filt.sev.add(b.dataset.sev); b.setAttribute('aria-pressed', filt.sev.has(b.dataset.sev)); renderIssues(); });
+  $('#catSel').onchange = e => { filt.cat = e.target.value; renderIssues(); };
+  $('#stSel').onchange = e => { filt.status = e.target.value; renderIssues(); };
+  $('#q').oninput = e => { filt.q = e.target.value.toLowerCase(); renderIssues(); };
+  $('#expandAll').onclick = () => { const all = $$('#issueList details'); const open = !all.every(d => d.open); all.forEach(d => d.open = open); };
+  $('#exportMd').onclick = exportMarkdown;
+}
+
+function issueMatches(i) {
+  if (!filt.sev.has(i.sev)) return false;
+  if (filt.cat !== 'All' && i.cat !== filt.cat) return false;
+  if (filt.status !== 'all' && st(i.id).status !== filt.status) return false;
+  if (filt.q) {
+    const hay = [i.id, i.title, i.cat, i.problem, i.impact, i.fix, i.todo, ...i.steps, ...i.where.map(w => w[0]), st(i.id).notes, st(i.id).owner].join(' ').toLowerCase();
+    if (!hay.includes(filt.q)) return false;
+  }
+  return true;
+}
+
+function renderIssues() {
+  const openIds = new Set($$('#issueList details[open]').map(d => d.id));
+  const list = issues.filter(issueMatches).sort((a, b) => SEV_ORDER.indexOf(a.sev) - SEV_ORDER.indexOf(b.sev) || a.id.localeCompare(b.id));
+  $('#issueList').innerHTML = list.length ? list.map(i => {
+    const s = st(i.id);
+    const comps = (i.nodes || []).map(id => nodeById[id]).filter(Boolean);
+    return `<details class="card issue" id="issue-${i.id}" ${openIds.has('issue-' + i.id) ? 'open' : ''}>
+      <summary><span class="id">${i.id}</span><span class="ttl">${esc(i.title)}</span>
+        <span class="meta">${sevPill(i.sev)}<span class="pill">${esc(i.cat)}</span><span class="st ${s.status}">${STATUS[s.status]}</span></span></summary>
+      <div class="body">
+        <div>
+          <h4>Problem</h4><p>${esc(i.problem)}</p>
+          <h4>Impact</h4><p>${esc(i.impact)}</p>
+          <h4>Evidence</h4>
+          <ul class="where">${i.where.map(w => `<li><code>${esc(w[0].replace(R, 'runner/src/main/java/…/'))}${w[1] > 1 ? ':' + w[1] : ''}</code></li>`).join('')}</ul>
+          ${comps.length ? `<h4>Components</h4><p>${comps.map(n => `<button class="btn" data-goto="${n.id}" style="margin:2px 4px 2px 0">${esc(n.t)}</button>`).join('')}</p>` : ''}
+          <h4>Proposed fix</h4><p>${esc(i.fix)}</p>
+        </div>
+        <div class="fixbox" data-issue="${i.id}">
+          <div class="tag">Fix placeholder</div>
+          <ol>${i.steps.map((step, k) => `<li><input type="checkbox" id="${i.id}-c${k}" data-k="${k}" ${s.checks[k] ? 'checked' : ''}><label for="${i.id}-c${k}" style="font-size:13px;color:var(--ink)">${esc(step)}</label></li>`).join('')}</ol>
+          <div class="grid">
+            <div><label>Status<select data-f="status">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${s.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div>
+            <div><label>Owner<input type="text" data-f="owner" value="${esc(s.owner)}" placeholder="TODO: assignee"></label></div>
+            <div><label>Target<input type="text" data-f="target" value="${esc(s.target)}" placeholder="TODO: milestone / date"></label></div>
+          </div>
+          <label style="margin-top:8px">Notes / PR link<textarea data-f="notes" placeholder="TODO: decisions, PR #, test evidence">${esc(s.notes)}</textarea></label>
+          <label style="margin-top:8px">${NO_MARKER.has(i.id) ? 'Suggested code marker (not placed: no single code location)' : `Code marker — search the code for <code>TODO(${i.id})</code>`}</label>
+          <pre class="todo">${esc(i.todo)}</pre>
+          <div class="toolbar" style="margin:10px 0 0"><button class="btn" data-copy="${i.id}">Copy as GitHub issue</button></div>
+        </div>
+      </div>
+    </details>`;
+  }).join('') : '<p class="muted">No issues match these filters.</p>';
+
+  $$('#issueList .fixbox').forEach(box => {
+    const id = box.dataset.issue, s = st(id);
+    $$('input[type=checkbox]', box).forEach(cb => cb.onchange = () => {
+      s.checks[cb.dataset.k] = cb.checked;
+      const all = issueById[id].steps.every((_, k) => s.checks[k]);
+      if (all && s.status !== 'fixed') { s.status = 'fixed'; $('[data-f=status]', box).value = 'fixed'; refreshBadge(id); }
+      else if (cb.checked && s.status === 'open') { s.status = 'inprog'; $('[data-f=status]', box).value = 'inprog'; refreshBadge(id); }
+      save(); renderSevSummary();
+    });
+    $$('[data-f]', box).forEach(inp => inp[inp.tagName === 'SELECT' ? 'onchange' : 'oninput'] = () => {
+      s[inp.dataset.f] = inp.value; save();
+      if (inp.dataset.f === 'status') { refreshBadge(id); renderSevSummary(); }
+    });
+  });
+  $$('[data-copy]').forEach(b => b.onclick = () => copyIssue(b.dataset.copy, b));
+  $$('[data-goto]').forEach(b => b.onclick = () => { showTab('arch'); selectNode(b.dataset.goto); });
+}
+function refreshBadge(id) { const el = $(`#issue-${id} .st`); if (el) { el.className = 'st ' + st(id).status; el.textContent = STATUS[st(id).status]; } }
+
+function issueMarkdown(i, withState) {
+  const s = st(i.id);
+  return `## ${i.id}: ${i.title}\n\n**Severity:** ${i.sev} · **Category:** ${i.cat}${withState ? ` · **Status:** ${STATUS[s.status]}${s.owner ? ' · **Owner:** ' + s.owner : ''}${s.target ? ' · **Target:** ' + s.target : ''}` : ''}\n\n` +
+    `### Problem\n${i.problem}\n\n### Impact\n${i.impact}\n\n### Evidence\n${i.where.map(w => '- `' + w[0] + (w[1] > 1 ? ':' + w[1] : '') + '`').join('\n')}\n\n` +
+    `### Proposed fix\n${i.fix}\n\n### Checklist\n${i.steps.map((x, k) => `- [${withState && s.checks[k] ? 'x' : ' '}] ${x}`).join('\n')}\n\n` +
+    `### Code marker\n\`\`\`\n${i.todo}\n\`\`\`\n${withState && s.notes ? '\n### Notes\n' + s.notes + '\n' : ''}`;
+}
+function copyIssue(id, btn) {
+  const text = issueMarkdown(issueById[id], false);
+  const done = ok => { const o = btn.textContent; btn.textContent = ok ? 'Copied ✓' : 'Copy failed — select manually'; setTimeout(() => btn.textContent = o, 1600); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => done(true), () => fallbackCopy(text, done));
+  else fallbackCopy(text, done);
+}
+function fallbackCopy(text, done) {
+  const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  document.body.removeChild(ta); done(ok);
+}
+function exportMarkdown() {
+  const md = `# Distributed Task Scheduler — issue tracker export\n\nSource: docs/architecture-interactive.html · commit 598d136 · exported ${new Date().toISOString().slice(0, 10)}\n\n` +
+    `| ID | Severity | Status | Title |\n|---|---|---|---|\n` +
+    issues.map(i => `| ${i.id} | ${i.sev} | ${STATUS[st(i.id).status]} | ${i.title.replace(/\|/g, '\\|')} |`).join('\n') + '\n\n---\n\n' +
+    issues.map(i => issueMarkdown(i, true)).join('\n---\n\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }));
+  a.download = 'dts-issues.md'; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+}
+
+/* =====================================================================
+   USE CASES
+   ===================================================================== */
+let seg = 'IT';
+function renderUseCases() {
+  $('#segtabs').innerHTML = Object.keys(usecases).map(k => `<button class="btn" data-seg="${k}" aria-pressed="${k === seg}">${k} · ${usecases[k].items.length}</button>`).join('') +
+    `<span class="muted" style="align-self:center;color:var(--muted);margin-left:8px">${esc(usecases[seg].blurb)}</span>`;
+  $$('[data-seg]').forEach(b => b.onclick = () => { seg = b.dataset.seg; renderUseCases(); });
+  $('#ucgrid').innerHTML = usecases[seg].items.map(u => {
+    const crit = u.needs.filter(id => ['critical', 'high'].includes(issueById[id].sev));
+    const ready = crit.length === 0;
+    return `<div class="card uc">
+      <h3>${esc(u.t)}</h3>
+      <p>${esc(u.d)}</p>
+      <div class="chain">${u.chain.map(c => `<span class="step">${esc(c)}</span>`).join('<span class="arrow">→</span>')}</div>
+      <div class="tags">${u.f.map(f => `<span class="pill">${esc(f)}</span>`).join('')}</div>
+      <div class="fit ${ready ? 'ready' : 'partial'}">${ready ? 'Ready after the medium-severity fixes' : 'Blocked by critical/high issues'}: ${u.needs.map(issueLink).join(', ')}</div>
+    </div>`;
+  }).join('');
+}
+
+/* =====================================================================
+   AI / ML
+   ===================================================================== */
+function renderAI() {
+  $('#phases').innerHTML = phases.map(p => `<div class="card"><div class="n">${esc(p.n)}</div><ul>${p.items.map(x => `<li>${esc(x).replace(/DTS-\d+/g, m => issueLink(m))}</li>`).join('')}</ul></div>`).join('');
+  $('#aigrid').innerHTML = ai.map(a => `<div class="card ai">
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><h3>${esc(a.t)}</h3><span class="pill">Phase ${a.phase}</span></div>
+    <dl class="row">
+      <dt>Problem</dt><dd>${esc(a.p)}</dd>
+      <dt>Approach</dt><dd>${esc(a.how)}</dd>
+      <dt>Data</dt><dd>${esc(a.data).replace(/DTS-\d+/g, m => issueLink(m))}</dd>
+      <dt>Hook point</dt><dd>${esc(a.hook).replace(/DTS-\d+/g, m => issueLink(m))}</dd>
+      <dt>Value / effort</dt><dd>${esc(a.value)} / ${esc(a.effort)}</dd>
+      <dt>Fix first</dt><dd>${a.pre.map(issueLink).join(', ')}</dd>
+    </dl></div>`).join('');
+}
+
+/* =====================================================================
+   BOOT
+   ===================================================================== */
+renderStats(); drawDiagram(); renderFlowBar(); renderSide(); renderTables();
+renderSevSummary(); renderIssueFilters(); renderIssues(); renderUseCases(); renderAI();
+const initial = (location.hash || '#arch').slice(1);
+if (['arch', 'issues', 'usecases', 'ai'].includes(initial)) showTab(initial);
+</script>
+</body>
+</html>

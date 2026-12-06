@@ -2,6 +2,7 @@ package com.distributedscheduler.util;
 
 public class RetryBackoffCalculator {
     public static int getBackoffDelaySeconds(int retryAttempt) {
+        // TODO(DTS-21): apply the per-task RetryPolicy (base, multiplier, cap, full jitter) instead of a fixed 2^n
         return (int) Math.pow(2, retryAttempt); // Exponential backoff: 2^n
     }
 }

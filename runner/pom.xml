@@ -36,6 +36,7 @@
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
+			<!-- TODO(DTS-18): JPA/Postgres and Kafka are on the classpath but unused — wire task history + events, or exclude the auto-config -->
 			<artifactId>spring-boot-starter-data-jpa</artifactId>
 		</dependency>
 		<dependency>
@@ -57,6 +58,7 @@
 
 		<dependency>
 			<groupId>org.springdoc</groupId>
+			<!-- TODO(DTS-12): springdoc-openapi-ui 1.x is for Spring Boot 2 — use springdoc-openapi-starter-webmvc-ui 2.x -->
 			<artifactId>springdoc-openapi-ui</artifactId>
 			<version>1.7.0</version>
 <!--			https://repo1.maven.org/maven2/org/springdoc/springdoc-openapi-ui/1.7.0/-->
@@ -70,6 +72,7 @@
 
 		<dependency>
 			<groupId>org.hibernate.validator</groupId>
+			<!-- TODO(DTS-12): drop the pinned version; Spring Boot 3.4 manages hibernate-validator 8.x -->
 			<artifactId>hibernate-validator</artifactId>
 			<version>7.0.5.Final</version>
 		</dependency>
@@ -156,6 +159,7 @@
 		</dependency>
 	</dependencies>
 
+	<!-- TODO(DTS-10): tests live in runner/test/java, which Maven ignores — git mv runner/test runner/src/test -->
 	<build>
 		<plugins>
 			<plugin>

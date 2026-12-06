@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 @Service
+// TODO(DTS-25): never called — use it from TaskServiceImpl/DagExecutorService or remove it
 public class DAGValidationService {
 
     /** ===> validate DAG integrity using Kahn’s Algorithm before storing dependencies.

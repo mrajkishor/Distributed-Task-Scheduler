@@ -37,6 +37,7 @@ public class RedisIdempotencyRepository implements IdempotencyService {
 
     @Override
     public Optional<String> getTaskIdForKey(String key) {
+        // TODO(DTS-16): check-then-set race — reserve the key atomically with SET NX before creating the task
         String value = redisTemplate.opsForValue().get(key);
         return Optional.ofNullable(value);
     }

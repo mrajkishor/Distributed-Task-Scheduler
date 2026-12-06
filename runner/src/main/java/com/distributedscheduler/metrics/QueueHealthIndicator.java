@@ -14,6 +14,7 @@ public class QueueHealthIndicator implements HealthIndicator {
 
     @Override
     public Health health() {
+        // TODO(DTS-14): "task_queue" never exists, so this is always UP — use the real delayed_tasks:{tenant} keys
         Long queueSize = redisTemplate.opsForZSet().size("task_queue");
         if (queueSize == null || queueSize > 1000) {
             return Health.down().withDetail("QueueSize", queueSize).build();

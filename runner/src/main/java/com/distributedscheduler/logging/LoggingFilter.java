@@ -29,6 +29,7 @@ public class LoggingFilter implements Filter {
             FilterChain chain)
             throws IOException, ServletException {
 
+        // TODO(DTS-24): reuse an incoming X-Correlation-ID, store it on the Task and restore it into the MDC for async execution
         String traceId = UUID.randomUUID().toString();
         MDC.put(CORRELATION_ID, traceId);
         HttpServletRequest httpRequest = (HttpServletRequest) request;

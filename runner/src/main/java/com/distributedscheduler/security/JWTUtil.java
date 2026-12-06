@@ -11,6 +11,7 @@ import java.util.Date;
 @Component
 public class JWTUtil {
 
+    // TODO(DTS-09): inject the signing key from env / a secret manager (@Value("${jwt.secret}")) and rotate it — this key is public
     private static final String SECRET_KEY = "this-is-a-very-strong-jwt-secret-key-should-be-32+chars";
     private final Key key = Keys.hmacShaKeyFor(SECRET_KEY.getBytes());
     private final long EXPIRATION_MS = 1000 * 60 * 60; // 1 hour

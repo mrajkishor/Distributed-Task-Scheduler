@@ -86,6 +86,7 @@ public class TaskExecutor {
 
         try {
             task.setStatus(TaskStatus.RUNNING);
+            // TODO(DTS-08): dispatch to a TaskHandler chosen by task.type, with a per-task timeout
             simulateTaskExecution(task);
 
             task.setStatus(TaskStatus.COMPLETED);

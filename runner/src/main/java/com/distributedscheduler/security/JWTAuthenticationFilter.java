@@ -39,6 +39,7 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
 
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             token = authHeader.substring(7);
+            // TODO(DTS-15): catch JwtException and return 401 instead of letting it surface as a 500
             username = jwtUtil.extractUsername(token);
         }
 

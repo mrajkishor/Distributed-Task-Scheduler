@@ -5,6 +5,7 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Repository;
 
 @Repository
+// TODO(DTS-25): unused, and serialises tasks differently from TaskRedisRepository — remove
 public class RedisTaskStore {
 
     private final RedisTemplate<String, Object> redisTemplate;

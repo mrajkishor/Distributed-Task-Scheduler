@@ -35,6 +35,7 @@ public class DeadLetterQueueService {
         this.objectMapper = new ObjectMapper();
     }
 
+    // TODO(DTS-20): no API to list, replay or purge the DLQ — add GET /dlq and POST /dlq/{id}/replay
     public void pushToDLQ(String tenantId, Task failedTask) {
         try {
             String key = "dlq:" + tenantId;

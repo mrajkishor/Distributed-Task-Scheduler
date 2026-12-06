@@ -3,8 +3,10 @@ server:
 
 spring:
   datasource:
+    # TODO(DTS-18): credentials don't match docker-compose (schedulerdb/admin/secret), and nothing uses this datasource yet
     url: jdbc:postgresql://localhost:5432/tasksdb
     username: postgres
+    # TODO(DTS-09): move secrets to environment variables / profiles
     password: password
   redis:
     host: localhost
@@ -14,6 +16,7 @@ spring:
   security:
     user:
       name: admin
+      # TODO(DTS-09): move secrets to environment variables / profiles
       password: secret123
 
 logging:

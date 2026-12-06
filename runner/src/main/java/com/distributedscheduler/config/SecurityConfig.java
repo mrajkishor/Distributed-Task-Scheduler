@@ -24,6 +24,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/**").permitAll() // Public login/register
                         .requestMatchers("/admin/**").hasRole("ADMIN") // Admin-only
+                        // TODO(DTS-02): require authentication on /tasks/**; tenantId must come from the JWT claim, not X-Tenant-ID
                         .requestMatchers("/tasks/**").permitAll() // TEMPORARY for testing
                         .requestMatchers("/actuator/**").permitAll()
                         .anyRequest().authenticated() // All others need auth
@@ -40,6 +41,7 @@ public class SecurityConfig {
 
     @Bean
     public JWTAuthenticationFilter jwtFilter() {
+        // TODO(DTS-15): inject the beans instead of `new`; the @Component filter is also auto-registered, so it runs twice
         return new JWTAuthenticationFilter(new JWTUtil(), new CustomUserDetailsService());
     }
 

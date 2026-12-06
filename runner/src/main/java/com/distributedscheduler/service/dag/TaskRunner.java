@@ -35,6 +35,7 @@ public class TaskRunner {
             }
 
             System.out.println("🚀 Executing task: " + taskId);
+            // TODO(DTS-06): delegate to RetryHandler/TaskExecutor (one pipeline: RUNNING status, metrics, notify, DLQ) instead of simulating
             task.setStatus(TaskStatus.RETRYING);
             taskRepository.updateTaskStatus(tenantId, taskId, TaskStatus.RETRYING);
 

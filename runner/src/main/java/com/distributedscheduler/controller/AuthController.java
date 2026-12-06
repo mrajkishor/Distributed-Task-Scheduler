@@ -23,6 +23,7 @@ public class AuthController {
         String tenantId = loginRequest.get("tenantId");
 
         // NOTE: You can add authentication logic here if needed
+        // TODO(DTS-01): authenticate credentials (AuthenticationManager + BCrypt); derive role + tenant from the user store, never from the request body
         String token = jwtUtil.generateToken(username, role, tenantId);
         return ResponseEntity.ok(Map.of("token", token));
     }

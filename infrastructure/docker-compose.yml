@@ -1,4 +1,5 @@
 
+# TODO(DTS-22): add the runner (needs a Dockerfile), express-cron-client and webhook-mock-server; add k8s/ manifests and CI
 services:
 
   elasticsearch:
