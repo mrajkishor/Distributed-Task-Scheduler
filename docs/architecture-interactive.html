@@ -241,6 +241,23 @@
   .side ol.fsteps li.cur { background: var(--accent-soft); } .side ol.fsteps li.cur::before { background: var(--accent); color: #fff; }
   .side ol.fsteps li:hover { background: var(--soft); } .side ol.fsteps li.cur:hover { background: var(--accent-soft); }
   .side ol.fsteps li b { font-weight: 600; }
+  .rm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 14px; }
+  @media (max-width: 520px) { .rm-grid { grid-template-columns: minmax(0, 1fr); } }
+  .rm-ver { padding: 14px 16px; }
+  .rm-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .rm-head a.btn, .fixbox a.btn { text-decoration: none; white-space: nowrap; }
+  .rm-v { font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: .06em; }
+  .rm-break { font-size: 12.5px; color: var(--high); margin: 6px 0 0; }
+  .rm-bar { height: 6px; background: var(--soft); border-radius: 99px; overflow: hidden; margin: 10px 0 4px; }
+  .rm-bar i { display: block; height: 100%; background: var(--ext-s); }
+  .rm-list, .rm-enh { margin: 10px 0 0; padding: 0; list-style: none; font-size: 13px; }
+  .rm-list li { display: flex; gap: 8px; padding: 7px 0; border-top: 1px solid var(--line); }
+  .rm-list li.closed { color: var(--muted); }
+  .rm-st { width: 16px; flex: none; color: var(--muted); font-weight: 700; } .rm-list li.closed .rm-st { color: var(--ext-s); }
+  .rm-meta { font-size: 12px; color: var(--muted); } .rm-meta .pill { font-size: 10.5px; }
+  .rm-enh li { padding: 6px 0 6px 16px; position: relative; border-top: 1px solid var(--line); }
+  .rm-enh li::before { content: "–"; position: absolute; left: 2px; color: var(--muted); }
+  .ghrow { font-size: 13px; margin: 0 0 10px; padding: 8px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
   footer { color: var(--muted); font-size: 12px; text-align: center; padding: 20px; }
 </style>
 </head>
@@ -254,6 +271,7 @@
   <button role="tab" data-tab="arch" aria-selected="true">Architecture</button>
   <button role="tab" data-tab="flows" aria-selected="false">Flows &amp; examples</button>
   <button role="tab" data-tab="issues" aria-selected="false">Issues &amp; gaps</button>
+  <button role="tab" data-tab="roadmap" aria-selected="false">Roadmap &amp; GitHub</button>
   <button role="tab" data-tab="usecases" aria-selected="false">Use cases (IT / B2B / B2C)</button>
   <button role="tab" data-tab="ai" aria-selected="false">AI / ML opportunities</button>
 </div></nav>
@@ -335,6 +353,18 @@
 </section>
 
 <!-- ======================= USE CASES ======================= -->
+<!-- ======================= ROADMAP ======================= -->
+<section id="tab-roadmap" hidden>
+  <h2>Roadmap: versions, GitHub issues and enhancements</h2>
+  <p class="lead">Every review finding is now a GitHub issue in a version milestone, with its pull requests listed as a checklist inside the issue. The enhancements below are planned for later versions and are not raised yet. The same checklist lives in <a href="ROADMAP.md">docs/ROADMAP.md</a>.</p>
+  <div class="toolbar"><button class="btn primary" id="rmRefresh">Refresh from GitHub</button><span class="muted" id="rmStatus" style="font-size:12.5px"></span></div>
+  <h3 style="margin-top:18px">Review fixes, raised on GitHub</h3>
+  <div class="rm-grid" id="rmVersions"></div>
+  <h3 style="margin-top:28px">Enhancements, planned</h3>
+  <p class="muted" style="margin:0 0 10px;font-size:13px">Items tagged <span class="tagk warn">new</span> are proposals, not findings from the review. AI/ML items list the fixes they depend on.</p>
+  <div class="rm-grid" id="rmEnh"></div>
+</section>
+
 <section id="tab-usecases" hidden>
   <h2>Where this scheduler fits</h2>
   <p class="lead">Use cases grouped by market. Each card shows the task chain it would run, the scheduler features it relies on, and which open issues stand in the way of running it in production.</p>
@@ -818,6 +848,190 @@ const phases = [
   { n: 'Phase 3 · Autonomous assist', items: ['Fair-share smart prioritisation', 'Predictive autoscaling', 'NL workflow authoring & ops queries'] },
 ];
 
+/* ---------------- GitHub tracking (issues raised from the review, by version) ---------------- */
+const GH_REPO = 'mrajkishor/Distributed-Task-Scheduler';
+const ghMilestones = { 'v1.1.0': 1, 'v1.2.0': 2, 'v1.3.0': 3, 'v2.0.0': 4 };
+const roadmapVersions = [
+  {
+    "v": "v1.1.0",
+    "theme": "Secure and correct",
+    "goal": "no one can mint an ADMIN token or read another tenant's data, and no retry is ever lost.",
+    "breaking": "every `/tasks/**` call needs a Bearer token. `express-cron-client` is updated in the same release."
+  },
+  {
+    "v": "v1.2.0",
+    "theme": "One reliable execution pipeline",
+    "goal": "every task runs through one pipeline, dependencies are honoured, and several instances can run safely side by side.",
+    "breaking": ""
+  },
+  {
+    "v": "v1.3.0",
+    "theme": "Operable",
+    "goal": "operators can see and fix tasks without opening Redis, and the whole stack runs from containers.",
+    "breaking": ""
+  },
+  {
+    "v": "v2.0.0",
+    "theme": "Real workloads",
+    "goal": "tasks do real work, every state change is recorded, and recurring jobs exist.",
+    "breaking": "`POST /tasks` returns `202 Accepted` and requires a `type`. Publish a migration guide."
+  }
+];
+const ghIssues = [
+  {"n":108,"v":"v1.1.0","t":"Run the test suite in Maven and CI","dts":["DTS-10","DTS-22"],"rel":[],"labels":["tech-debt","devops"]},
+  {"n":109,"v":"v1.1.0","t":"Real login: check the password; take the role and tenant from the user store","dts":["DTS-01"],"rel":[],"labels":["security"]},
+  {"n":110,"v":"v1.1.0","t":"Move secrets out of the source code and config","dts":["DTS-09"],"rel":[],"labels":["security"]},
+  {"n":111,"v":"v1.1.0","t":"JWT filter: return 401 on bad tokens and register it once","dts":["DTS-15"],"rel":[],"labels":["security","bug"]},
+  {"n":112,"v":"v1.1.0","t":"Require auth on /tasks/** and take the tenant from the token","dts":["DTS-02"],"rel":[],"labels":["security","breaking-change"]},
+  {"n":113,"v":"v1.1.0","t":"Retries are lost because the poller never releases its lock","dts":["DTS-03"],"rel":[104],"labels":["bug"]},
+  {"n":114,"v":"v1.1.0","t":"Make idempotency atomic: reserve the key with SET NX","dts":["DTS-16"],"rel":[],"labels":["bug"]},
+  {"n":115,"v":"v1.1.0","t":"Poll every tenant, not three hard-coded ones","dts":["DTS-11"],"rel":[],"labels":["bug"]},
+  {"n":116,"v":"v1.2.0","t":"One execution pipeline for queued and DAG tasks","dts":["DTS-06"],"rel":[105],"labels":["tech-debt","bug"]},
+  {"n":117,"v":"v1.2.0","t":"Use the worker pool; stop running tasks on the HTTP thread","dts":["DTS-17"],"rel":[],"labels":["enhancement"]},
+  {"n":118,"v":"v1.2.0","t":"Enforce dependencies for every task","dts":["DTS-04"],"rel":[],"labels":["bug","enhancement"]},
+  {"n":119,"v":"v1.2.0","t":"DAG executor: keep topological order when sorting by priority","dts":["DTS-05"],"rel":[],"labels":["bug"]},
+  {"n":120,"v":"v1.2.0","t":"Shutdown releases only this instance's locks","dts":["DTS-07"],"rel":[],"labels":["bug"]},
+  {"n":121,"v":"v1.2.0","t":"Remove Redis KEYS from hot paths","dts":["DTS-13"],"rel":[],"labels":["tech-debt"]},
+  {"n":122,"v":"v1.2.0","t":"Fix the health check and queue metrics","dts":["DTS-14"],"rel":[],"labels":["observability","bug"]},
+  {"n":123,"v":"v1.2.0","t":"Carry correlation ids from request to execution","dts":["DTS-24"],"rel":[],"labels":["observability"]},
+  {"n":124,"v":"v1.2.0","t":"Verify horizontal scaling with several instances","dts":[],"rel":[101],"labels":["enhancement"]},
+  {"n":125,"v":"v1.2.0","t":"Fix Swagger and dependency versions for Spring Boot 3","dts":["DTS-12"],"rel":[],"labels":["tech-debt"]},
+  {"n":126,"v":"v1.3.0","t":"API to list, cancel and replay tasks and to manage the DLQ","dts":["DTS-20"],"rel":[],"labels":["enhancement"]},
+  {"n":127,"v":"v1.3.0","t":"Dockerfile, Kubernetes manifests and image publishing","dts":["DTS-22"],"rel":[],"labels":["devops"]},
+  {"n":128,"v":"v1.3.0","t":"Reliable, signed webhooks and real email","dts":["DTS-23"],"rel":[],"labels":["enhancement"]},
+  {"n":129,"v":"v1.3.0","t":"Remove dead code and leftovers","dts":["DTS-25"],"rel":[],"labels":["tech-debt"]},
+  {"n":130,"v":"v2.0.0","t":"Pluggable task handlers chosen by task type","dts":["DTS-08"],"rel":[],"labels":["enhancement","breaking-change"]},
+  {"n":131,"v":"v2.0.0","t":"Persist task history to PostgreSQL","dts":["DTS-18"],"rel":[102],"labels":["enhancement"]},
+  {"n":132,"v":"v2.0.0","t":"Publish task lifecycle events to Kafka","dts":["DTS-18"],"rel":[103],"labels":["enhancement"]},
+  {"n":133,"v":"v2.0.0","t":"Recurring jobs (cron) and per-task retry policy","dts":["DTS-21"],"rel":[],"labels":["enhancement"]},
+  {"n":134,"v":"v2.0.0","t":"Make priority affect run order","dts":["DTS-19"],"rel":[],"labels":["enhancement"]}
+];
+const roadmapEnh = [
+  {
+    "v": "v2.1.0",
+    "theme": "Tenant controls",
+    "note": "",
+    "items": [
+      {
+        "t": "Per-tenant rate limits: a token bucket in Redis + Lua, checked at submit and at claim (DTS-26)",
+        "isNew": false
+      },
+      {
+        "t": "Pause and resume, for the whole scheduler or per tenant, with an admin endpoint (DTS-26)",
+        "isNew": false
+      },
+      {
+        "t": "Labels on tasks, with filtering in `GET /tasks` (DTS-26)",
+        "isNew": false
+      },
+      {
+        "t": "Spring profiles for dev, stage and prod (DTS-26)",
+        "isNew": false
+      },
+      {
+        "t": "Per-tenant quotas and usage metering, for billing B2B customers",
+        "isNew": true
+      },
+      {
+        "t": "Audit log of admin actions (replay, cancel, pause, DAG runs)",
+        "isNew": true
+      }
+    ]
+  },
+  {
+    "v": "v2.2.0",
+    "theme": "Developer experience",
+    "note": "",
+    "items": [
+      {
+        "t": "Web console: task list, DAG view, and the DLQ with replay",
+        "isNew": true
+      },
+      {
+        "t": "CLI: `dts submit`, `dts status`, `dts replay`",
+        "isNew": true
+      },
+      {
+        "t": "Java and Node client SDKs generated from `openapi.yaml`",
+        "isNew": true
+      },
+      {
+        "t": "Helm chart (builds on the v1.3 manifests)",
+        "isNew": true
+      },
+      {
+        "t": "OpenTelemetry tracing across the API, the queue and the handlers (completes DTS-24)",
+        "isNew": false
+      }
+    ]
+  },
+  {
+    "v": "v2.3.0",
+    "theme": "AI/ML: detect and triage",
+    "note": "Needs the Postgres history and Kafka events from v2.0, plus the correct metrics from v1.2.",
+    "items": [
+      {
+        "t": "Anomaly detection on the queue and failure metrics (needs DTS-14)",
+        "isNew": false
+      },
+      {
+        "t": "LLM-assisted DLQ triage: a suggested cause and fix for each DLQ entry, applied only after a person approves it (needs DTS-20, DTS-24)",
+        "isNew": false
+      }
+    ]
+  },
+  {
+    "v": "v2.4.0",
+    "theme": "AI/ML: predict",
+    "note": "",
+    "items": [
+      {
+        "t": "Failure prediction and pre-emptive routing (needs DTS-18, DTS-08)",
+        "isNew": false
+      },
+      {
+        "t": "Adaptive retry policy learned from history (needs DTS-03, DTS-21, DTS-18)",
+        "isNew": false
+      },
+      {
+        "t": "Duration and ETA prediction, with SLA alerts (needs DTS-04, DTS-18)",
+        "isNew": false
+      }
+    ]
+  },
+  {
+    "v": "v3.0.0",
+    "theme": "AI-assisted scheduling and high availability",
+    "note": "",
+    "items": [
+      {
+        "t": "Smart prioritisation and fair-share scheduling between tenants (needs DTS-19, DTS-26)",
+        "isNew": false
+      },
+      {
+        "t": "Predictive autoscaling of workers (needs DTS-22, DTS-07, DTS-14)",
+        "isNew": false
+      },
+      {
+        "t": "Natural-language workflow authoring, which turns a description into a DAG for review (needs DTS-04, DTS-08, DTS-21)",
+        "isNew": false
+      },
+      {
+        "t": "Natural-language ops queries, such as \"why is tenant X slow?\" (needs DTS-18, DTS-01)",
+        "isNew": false
+      },
+      {
+        "t": "High availability: Redis Sentinel or Cluster, and deployment across several zones",
+        "isNew": true
+      },
+      {
+        "t": "An optional Kafka-backed queue for high throughput",
+        "isNew": true
+      }
+    ]
+  }
+];
+
 /* =====================================================================
    HELPERS
    ===================================================================== */
@@ -839,6 +1053,7 @@ function showTab(name, focusIssue) {
   $$('nav.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
   $$('main > section').forEach(s => s.hidden = s.id !== 'tab-' + name);
   if (history.replaceState) history.replaceState(null, '', '#' + name);
+  if (name === 'roadmap' && !ghChecked && !ghError) refreshGh();
   if (focusIssue) {
     const det = document.getElementById('issue-' + focusIssue);
     if (!det) { resetIssueFilters(); renderIssues(); }
@@ -863,6 +1078,7 @@ function renderStats() {
     [charts.length, 'flowcharts'],
     [charts.reduce((a, c) => a + c.scen.length, 0), 'worked examples'],
     [issues.length, 'issues & gaps'],
+    [ghIssues.length, 'GitHub issues'],
     [c('critical'), 'critical'],
     [c('high'), 'high'],
     [ucCount, 'use cases'],
@@ -1108,7 +1324,7 @@ function renderIssues() {
     const comps = (i.nodes || []).map(id => nodeById[id]).filter(Boolean);
     return `<details class="card issue" id="issue-${i.id}" ${openIds.has('issue-' + i.id) ? 'open' : ''}>
       <summary><span class="id">${i.id}</span><span class="ttl">${esc(i.title)}</span>
-        <span class="meta">${sevPill(i.sev)}<span class="pill">${esc(i.cat)}</span><span class="st ${s.status}">${STATUS[s.status]}</span></span></summary>
+        <span class="meta">${sevPill(i.sev)}<span class="pill">${esc(i.cat)}</span>${ghVersionPill(i.id)}<span class="st ${s.status}">${STATUS[s.status]}</span></span></summary>
       <div class="body">
         <div>
           <h4>Problem</h4><p>${esc(i.problem)}</p>
@@ -1120,6 +1336,7 @@ function renderIssues() {
         </div>
         <div class="fixbox" data-issue="${i.id}">
           <div class="tag">Fix placeholder</div>
+          ${ghTracking(i.id)}
           <ol>${i.steps.map((step, k) => `<li><input type="checkbox" id="${i.id}-c${k}" data-k="${k}" ${s.checks[k] ? 'checked' : ''}><label for="${i.id}-c${k}" style="font-size:13px;color:var(--ink)">${esc(step)}</label></li>`).join('')}</ol>
           <div class="grid">
             <div><label>Status<select data-f="status">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${s.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div>
@@ -1129,7 +1346,7 @@ function renderIssues() {
           <label style="margin-top:8px">Notes / PR link<textarea data-f="notes" placeholder="TODO: decisions, PR #, test evidence">${esc(s.notes)}</textarea></label>
           <label style="margin-top:8px">${NO_MARKER.has(i.id) ? 'Suggested code marker (not placed: no single code location)' : `Code marker — search the code for <code>TODO(${i.id})</code>`}</label>
           <pre class="todo">${esc(i.todo)}</pre>
-          <div class="toolbar" style="margin:10px 0 0"><button class="btn" data-copy="${i.id}">Copy as GitHub issue</button></div>
+          <div class="toolbar" style="margin:10px 0 0">${(ghByDts[i.id] || []).map(g => `<a class="btn primary" href="${ghUrl(g.n)}" target="_blank" rel="noopener">Open #${g.n} on GitHub ↗</a>`).join('')}<button class="btn" data-copy="${i.id}">Copy as Markdown</button></div>
         </div>
       </div>
     </details>`;
@@ -1156,7 +1373,7 @@ function refreshBadge(id) { const el = $(`#issue-${id} .st`); if (el) { el.class
 
 function issueMarkdown(i, withState) {
   const s = st(i.id);
-  return `## ${i.id}: ${i.title}\n\n**Severity:** ${i.sev} · **Category:** ${i.cat}${withState ? ` · **Status:** ${STATUS[s.status]}${s.owner ? ' · **Owner:** ' + s.owner : ''}${s.target ? ' · **Target:** ' + s.target : ''}` : ''}\n\n` +
+  return `## ${i.id}: ${i.title}\n\n**Severity:** ${i.sev} · **Category:** ${i.cat}${ghByDts[i.id] ? ' · **GitHub:** ' + ghByDts[i.id].map(g => ghUrl(g.n) + ' (' + g.v + ')').join(', ') : ''}${withState ? ` · **Status:** ${STATUS[s.status]}${s.owner ? ' · **Owner:** ' + s.owner : ''}${s.target ? ' · **Target:** ' + s.target : ''}` : ''}\n\n` +
     `### Problem\n${i.problem}\n\n### Impact\n${i.impact}\n\n### Evidence\n${i.where.map(w => '- `' + w[0] + (w[1] > 1 ? ':' + w[1] : '') + '`').join('\n')}\n\n` +
     `### Proposed fix\n${i.fix}\n\n### Checklist\n${i.steps.map((x, k) => `- [${withState && s.checks[k] ? 'x' : ' '}] ${x}`).join('\n')}\n\n` +
     `### Code marker\n\`\`\`\n${i.todo}\n\`\`\`\n${withState && s.notes ? '\n### Notes\n' + s.notes + '\n' : ''}`;
@@ -2306,12 +2523,79 @@ function renderFSide() {
 }
 
 /* =====================================================================
+   ROADMAP & GITHUB TRACKING
+   ===================================================================== */
+const ghByDts = {};
+ghIssues.forEach(g => g.dts.forEach(d => (ghByDts[d] = ghByDts[d] || []).push(g)));
+const ghUrl = n => `https://github.com/${GH_REPO}/issues/${n}`;
+const ghLink = n => `<a href="${ghUrl(n)}" target="_blank" rel="noopener">#${n}</a>`;
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const mdInline = s => linkify(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+const ghState = {};            // issue number → 'open' | 'closed', filled by refreshGh()
+let ghChecked = null, ghError = '', ghBusy = false;
+
+function ghTracking(id) {
+  const list = ghByDts[id];
+  if (list) return `<div class="ghrow">Tracked on GitHub: ${list.map(g => `${ghLink(g.n)} <span class="pill">${g.v}</span>${ghState[g.n] ? ` <span class="st ${ghState[g.n] === 'closed' ? 'fixed' : 'open'}">${ghState[g.n]}</span>` : ''}`).join(' · ')}</div>`;
+  const enh = roadmapEnh.find(e => e.items.some(it => it.t.includes(id)));
+  return enh ? `<div class="ghrow">Planned as an enhancement in <b>${enh.v}</b> (${esc(enh.theme)}); not raised on GitHub yet.</div>` : '';
+}
+function ghVersionPill(id) {
+  const vs = [...new Set((ghByDts[id] || []).map(g => g.v))];
+  return vs.length ? `<span class="pill" title="GitHub milestone">${vs.join(', ')}</span>` : '';
+}
+
+function renderRoadmap() {
+  const closed = ghIssues.filter(g => ghState[g.n] === 'closed').length;
+  $('#rmStatus').innerHTML = ghBusy ? 'Checking GitHub…'
+    : ghError ? `Couldn't reach GitHub (${esc(ghError)}). The links still work; status will show once GitHub is reachable.`
+    : ghChecked ? `${closed} of ${ghIssues.length} issues closed · checked ${ghChecked.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+    : 'Status not checked yet. Refresh reads the public GitHub API; no sign-in needed.';
+  $('#rmVersions').innerHTML = roadmapVersions.map(v => {
+    const list = ghIssues.filter(g => g.v === v.v);
+    const done = list.filter(g => ghState[g.n] === 'closed').length;
+    return `<div class="card rm-ver">
+      <div class="rm-head"><div><div class="rm-v">${v.v}</div><h3>${esc(v.theme)}</h3></div>
+        <a class="btn" href="https://github.com/${GH_REPO}/milestone/${ghMilestones[v.v]}" target="_blank" rel="noopener">Milestone ↗</a></div>
+      <p class="muted" style="margin:4px 0 0;font-size:13px">${esc(cap(v.goal))}</p>
+      ${v.breaking ? `<p class="rm-break"><b>Breaking:</b> ${mdInline(cap(v.breaking))}</p>` : ''}
+      <div class="rm-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${list.length}" aria-valuenow="${done}"><i style="width:${list.length ? done / list.length * 100 : 0}%"></i></div>
+      <div class="muted" style="font-size:12px">${ghChecked ? `${done} of ${list.length} closed` : `${list.length} issues`}</div>
+      <ul class="rm-list">${list.map(g => `<li class="${ghState[g.n] || ''}">
+        <span class="rm-st" title="${ghState[g.n] || 'status not checked'}">${ghState[g.n] === 'closed' ? '✓' : '○'}</span>
+        <span>${ghLink(g.n)} ${esc(g.t)}<br><span class="rm-meta">${g.dts.map(issueLink).join(' ')}${g.rel.length ? ` · covers ${g.rel.map(ghLink).join(', ')}` : ''} ${g.labels.map(l => `<span class="pill">${esc(l)}</span>`).join(' ')}</span></span>
+      </li>`).join('')}</ul>
+    </div>`;
+  }).join('');
+  $('#rmEnh').innerHTML = roadmapEnh.map(e => `<div class="card rm-ver">
+      <div class="rm-v">${e.v}</div><h3>${esc(e.theme)}</h3>
+      ${e.note ? `<p class="muted" style="margin:4px 0 0;font-size:13px">${mdInline(e.note)}</p>` : ''}
+      <ul class="rm-enh">${e.items.map(it => `<li>${mdInline(it.t)}${it.isNew ? ' <span class="tagk warn">new</span>' : ''}</li>`).join('')}</ul>
+    </div>`).join('');
+}
+async function refreshGh() {
+  if (ghBusy) return;
+  ghBusy = true; renderRoadmap();
+  const btn = $('#rmRefresh'); btn.disabled = true;
+  try {
+    const pages = await Promise.all(Object.values(ghMilestones).map(m =>
+      fetch(`https://api.github.com/repos/${GH_REPO}/issues?milestone=${m}&state=all&per_page=100`, { headers: { Accept: 'application/vnd.github+json' } })
+        .then(r => { if (!r.ok) throw new Error('GitHub API returned ' + r.status); return r.json(); })));
+    pages.flat().forEach(i => { if (!i.pull_request) ghState[i.number] = i.state; });
+    ghChecked = new Date(); ghError = '';
+  } catch (e) { ghError = e.message || String(e); }
+  ghBusy = false; btn.disabled = false;
+  renderRoadmap(); renderIssues();
+}
+$('#rmRefresh').addEventListener('click', refreshGh);
+
+/* =====================================================================
    BOOT
    ===================================================================== */
 renderStats(); drawDiagram(); renderFlowBar(); renderSide(); renderTables();
-renderSevSummary(); renderIssueFilters(); renderIssues(); renderUseCases(); renderAI(); renderFlows();
+renderSevSummary(); renderIssueFilters(); renderIssues(); renderUseCases(); renderAI(); renderFlows(); renderRoadmap();
 const initial = (location.hash || '#arch').slice(1);
-if (['arch', 'flows', 'issues', 'usecases', 'ai'].includes(initial)) showTab(initial);
+if (['arch', 'flows', 'issues', 'roadmap', 'usecases', 'ai'].includes(initial)) showTab(initial);
 </script>
 </body>
 </html>
